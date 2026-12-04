@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import {
   USER_ROLES,
@@ -20,8 +21,21 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       lowercase: true,
-      trim: true,
-      index: true
+      trim: true
+    },
+
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      select: false
+    },
+
+    authProvider: {
+      type: String,
+      enum: ["google"],
+      default: "google",
+      required: true
     },
 
     campusEmail: {
@@ -30,15 +44,10 @@ const userSchema = new mongoose.Schema(
       trim: true
     },
 
-    passwordHash: {
-      type: String,
-      required: true,
-      select: false
-    },
-
     phone: {
       type: String,
-      trim: true
+      trim: true,
+      maxlength: 20
     },
 
     profileImage: {
@@ -70,12 +79,10 @@ const userSchema = new mongoose.Schema(
       default: VERIFICATION_STATUS.PENDING
     },
 
-    refreshTokenHash: {
+    passwordHash: {
       type: String,
       select: false
     },
-
-    passwordChangedAt: Date,
 
     lastLoginAt: Date,
 
