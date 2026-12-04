@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -7,26 +8,32 @@ import { rateLimit } from "express-rate-limit";
 import { env } from "./config/env.js";
 import logger from "./config/logger.js";
 
+import authRoutes from "./routes/auth.routes.js";
+
 import notFoundMiddleware from "./middlewares/notFound.middleware.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 
 const app = express();
 
-// Trust proxy only when the deployment platform requires it.
-// Configure the exact trusted proxy count/IP in production.
 if (env.NODE_ENV === "production") {
+  // Configure this for your actual hosting proxy.
   app.set("trust proxy", 1);
 }
 
-// Security headers
 app.use(helmet());
 
-// CORS configuration
 app.use(
   cors({
     origin: env.CLIENT_URL,
     credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS"
+    ],
     allowedHeaders: [
       "Content-Type",
       "Authorization",
@@ -35,30 +42,20 @@ app.use(
   })
 );
 
-// Global rate limiter
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 300,
   standardHeaders: "draft-8",
-  legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many requests. Please try again later.",
-    error: {
-      code: "RATE_LIMIT_EXCEEDED"
-    }
-  }
+  legacyHeaders: false
 });
 
 app.use(globalLimiter);
 
-// Request parsing
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 app.use(cookieParser(env.COOKIE_SECRET));
 
-// HTTP request logging
 app.use((req, res, next) => {
   const start = Date.now();
 
@@ -77,7 +74,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Root endpoint
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -90,7 +86,6 @@ app.get("/", (req, res) => {
   });
 });
 
-// Health endpoint
 app.get("/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -103,13 +98,10 @@ app.get("/health", (req, res) => {
   });
 });
 
-// API routes will be mounted here in upcoming modules.
-// Example: app.use("/api/v1/auth", authRoutes);
+// API routes
+app.use("/api/v1/auth", authRoutes);
 
-// 404 handler
 app.use(notFoundMiddleware);
-
-// Centralized error handler (must be last)
 app.use(errorMiddleware);
 
 export default app;
