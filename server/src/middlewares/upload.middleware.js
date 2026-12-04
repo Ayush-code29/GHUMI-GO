@@ -10,7 +10,7 @@ const allowedMimeTypes = [
   "image/webp"
 ];
 
-const multerUpload = multer({
+const upload = multer({
   storage,
 
   limits: {
@@ -18,57 +18,44 @@ const multerUpload = multer({
     files: 1
   },
 
-  fileFilter: (req, file, callback) => {
+  fileFilter: (req, file, cb) => {
     if (!allowedMimeTypes.includes(file.mimetype)) {
-      return callback(
+      return cb(
         new ApiError(
           400,
-          "Only JPG, PNG and WEBP images are accepted",
+          "Only JPEG, PNG and WEBP images are allowed",
           "INVALID_FILE_TYPE"
         )
       );
     }
 
-    callback(null, true);
+    cb(null, true);
   }
 });
 
-export const uploadStudentDocument = (req, res, next) => {
-  multerUpload.single("document")(req, res, (error) => {
-    if (!error) {
-      return next();
-    }
+const handleUpload = (req, res, next) => {
+  upload.single("document")(req, res, (error) => {
+    if (!error) return next();
 
     if (error instanceof multer.MulterError) {
       if (error.code === "LIMIT_FILE_SIZE") {
         return next(
           new ApiError(
             413,
-            "Document image must not exceed 5 MB",
+            "Document size cannot exceed 5 MB",
             "FILE_TOO_LARGE"
           )
         );
       }
 
-      if (error.code === "LIMIT_FILE_COUNT") {
-        return next(
-          new ApiError(
-            400,
-            "Only one document image is allowed",
-            "TOO_MANY_FILES"
-          )
-        );
-      }
-
       return next(
-        new ApiError(
-          400,
-          error.message,
-          "FILE_UPLOAD_ERROR"
-        )
+        new ApiError(400, error.message, "FILE_UPLOAD_ERROR")
       );
     }
 
     next(error);
   });
 };
+
+export const uploadStudentDocument = handleUpload;
+export const uploadOwnerDocument = handleUpload;

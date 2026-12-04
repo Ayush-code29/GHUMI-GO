@@ -108,7 +108,16 @@ const verificationSchema = new mongoose.Schema(
     expiresAt: {
       type: Date,
       default: null
-    }
+    },
+    documentType: {
+  type: String,
+  enum: [
+    "student_id",
+    "government_id",
+    "driving_license",
+    "masked_aadhaar"
+  ]
+},
   },
   {
     timestamps: true
@@ -126,7 +135,19 @@ verificationSchema.index({
   type: 1,
   createdAt: 1
 });
-
+verificationSchema.index(
+  { user: 1, type: 1 },
+  {
+    unique: true,
+    name: "one_active_owner_verification_per_user",
+    partialFilterExpression: {
+      type: "owner",
+      status: {
+        $in: ["pending", "under_review", "verified"]
+      }
+    }
+  }
+);
 const Verification = mongoose.model(
   "Verification",
   verificationSchema
