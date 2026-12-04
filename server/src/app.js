@@ -12,7 +12,7 @@ import authRoutes from "./routes/auth.routes.js";
 
 import notFoundMiddleware from "./middlewares/notFound.middleware.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
-
+import verificationRoutes from "./routes/verification.routes.js";
 const app = express();
 
 if (env.NODE_ENV === "production") {
@@ -100,7 +100,7 @@ app.get("/health", (req, res) => {
 
 // API routes
 app.use("/api/v1/auth", authRoutes);
-
+app.use("/api/v1/verification", verificationRoutes);
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 

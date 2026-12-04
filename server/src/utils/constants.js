@@ -58,12 +58,7 @@ export const DISPUTE_TYPES = Object.freeze({
   OTHER: "other"
 });
 
-export const VERIFICATION_TYPES = Object.freeze({
-  STUDENT_ID: "student_id",
-  DRIVING_LICENSE: "driving_license",
-  BIKE_RC: "bike_rc",
-  OWNER: "owner"
-});
+
 
 export const BIKE_TYPES = Object.freeze({
   SCOOTER: "scooter",
@@ -81,4 +76,13 @@ export const FUEL_TYPES = Object.freeze({
 export const TRANSMISSION_TYPES = Object.freeze({
   MANUAL: "manual",
   AUTOMATIC: "automatic"
+});
+
+export const VERIFICATION_TYPES = Object.freeze({
+  STUDENT_ID: "student_id",
+  AADHAAR: "aadhaar",
+  GOVERNMENT_ID: "government_id",
+  DRIVING_LICENSE: "driving_license",
+  BIKE_RC: "bike_rc",
+  OWNER: "owner"
 });

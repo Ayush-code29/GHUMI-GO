@@ -1,4 +1,6 @@
+
 import mongoose from "mongoose";
+
 import {
   VERIFICATION_STATUS,
   VERIFICATION_TYPES
@@ -15,13 +17,35 @@ const verificationSchema = new mongoose.Schema(
 
     bike: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "Bike"
+      ref: "Bike",
+      default: null
     },
 
     type: {
       type: String,
       enum: Object.values(VERIFICATION_TYPES),
+      required: true,
+      index: true
+    },
+
+    applicantName: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 80
+    },
+
+    dateOfBirth: {
+      type: Date,
       required: true
+    },
+
+    ageAtSubmission: {
+      type: Number,
+      required: true,
+      min: 18,
+      max: 100
     },
 
     document: {
@@ -30,9 +54,29 @@ const verificationSchema = new mongoose.Schema(
         required: true,
         select: false
       },
+
       resourceType: {
         type: String,
+        enum: ["image"],
         default: "image"
+      },
+
+      deliveryType: {
+        type: String,
+        enum: ["authenticated"],
+        default: "authenticated"
+      },
+
+      format: {
+        type: String,
+        enum: ["jpg", "jpeg", "png", "webp"],
+        required: true
+      },
+
+      bytes: {
+        type: Number,
+        required: true,
+        min: 1
       }
     },
 
@@ -45,26 +89,47 @@ const verificationSchema = new mongoose.Schema(
 
     rejectionReason: {
       type: String,
-      maxlength: 500
+      trim: true,
+      maxlength: 500,
+      default: null
     },
 
     reviewedBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User"
+      ref: "User",
+      default: null
     },
 
-    reviewedAt: Date,
+    reviewedAt: {
+      type: Date,
+      default: null
+    },
 
-    expiresAt: Date
+    expiresAt: {
+      type: Date,
+      default: null
+    }
   },
   {
     timestamps: true
   }
 );
 
-verificationSchema.index({ user: 1, type: 1, status: 1 });
-verificationSchema.index({ bike: 1, type: 1 });
+verificationSchema.index({
+  user: 1,
+  type: 1,
+  createdAt: -1
+});
 
-const Verification = mongoose.model("Verification", verificationSchema);
+verificationSchema.index({
+  status: 1,
+  type: 1,
+  createdAt: 1
+});
+
+const Verification = mongoose.model(
+  "Verification",
+  verificationSchema
+);
 
 export default Verification;

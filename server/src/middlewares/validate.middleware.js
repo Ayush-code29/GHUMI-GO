@@ -26,6 +26,7 @@ const validate = (schema) => {
     }
 
     req.validated = result.data;
+
     next();
   };
 };
