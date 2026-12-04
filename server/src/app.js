@@ -14,6 +14,8 @@ import notFoundMiddleware from "./middlewares/notFound.middleware.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
 import verificationRoutes from "./routes/verification.routes.js";
 import ownerRoutes from "./routes/owner.routes.js";
+import bikeRoutes from "./routes/bike.routes.js";
+import bikePublicRoutes from "./routes/bike.public.routes.js";
 const app = express();
 
 if (env.NODE_ENV === "production") {
@@ -103,6 +105,8 @@ app.get("/health", (req, res) => {
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/verification", verificationRoutes);
 app.use("/api/v1/owner", ownerRoutes);
+app.use("/api/v1/bikes", bikeRoutes);
+app.use("/api/v1/bikes", bikePublicRoutes);
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
 

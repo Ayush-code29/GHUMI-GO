@@ -1,5 +1,5 @@
 
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
 
 export const studentVerificationLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -7,8 +7,11 @@ export const studentVerificationLimiter = rateLimit({
   limit: 5,
 
   standardHeaders: "draft-8",
-
   legacyHeaders: false,
+
+  keyGenerator: (req) => {
+    return req.user?.id || ipKeyGenerator(req.ip);
+  },
 
   message: {
     success: false,
@@ -16,9 +19,5 @@ export const studentVerificationLimiter = rateLimit({
     error: {
       code: "VERIFICATION_RATE_LIMIT"
     }
-  },
-
-  keyGenerator: (req) => {
-    return req.user?.id || req.ip;
   }
 });

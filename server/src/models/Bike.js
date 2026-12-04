@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import {
   BIKE_STATUS,
@@ -15,7 +16,8 @@ const imageSchema = new mongoose.Schema(
     },
     publicId: {
       type: String,
-      required: true
+      required: true,
+      select: false
     }
   },
   { _id: false }
@@ -33,13 +35,15 @@ const bikeSchema = new mongoose.Schema(
     brand: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
+      maxlength: 60
     },
 
     model: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
+      maxlength: 80
     },
 
     registrationNumber: {
@@ -55,7 +59,7 @@ const bikeSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 1990,
-      max: 2100
+      max: new Date().getFullYear() + 1
     },
 
     bikeType: {
@@ -79,19 +83,23 @@ const bikeSchema = new mongoose.Schema(
     pricePerDay: {
       type: Number,
       required: true,
-      min: 1
+      min: 1,
+      max: 50000
     },
 
     securityDeposit: {
       type: Number,
       required: true,
       min: 0,
+      max: 500000,
       default: 0
     },
 
     description: {
       type: String,
       required: true,
+      trim: true,
+      minlength: 20,
       maxlength: 2000
     },
 
@@ -99,22 +107,33 @@ const bikeSchema = new mongoose.Schema(
       campus: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        maxlength: 120
       },
       area: {
         type: String,
-        trim: true
+        trim: true,
+        maxlength: 120
       },
       pickupInstructions: {
         type: String,
+        trim: true,
         maxlength: 500
       }
     },
 
-    features: [{
-      type: String,
-      trim: true
-    }],
+    features: {
+      type: [{
+        type: String,
+        trim: true,
+        maxlength: 40
+      }],
+      default: [],
+      validate: {
+        validator: (items) => items.length <= 20,
+        message: "Maximum 20 bike features are allowed"
+      }
+    },
 
     images: {
       type: [imageSchema],
@@ -124,11 +143,10 @@ const bikeSchema = new mongoose.Schema(
       }
     },
 
-    documents: {
-      rcDocument: {
-        url: { type: String, select: false },
-        publicId: { type: String, select: false }
-      }
+    // The actual private RC file is stored in Verification.
+    rcVerification: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Verification"
     },
 
     status: {
@@ -147,7 +165,8 @@ const bikeSchema = new mongoose.Schema(
 
     rejectionReason: {
       type: String,
-      maxlength: 500
+      maxlength: 500,
+      default: null
     },
 
     averageRating: {
@@ -181,10 +200,24 @@ const bikeSchema = new mongoose.Schema(
   }
 );
 
-bikeSchema.index({ status: 1, verificationStatus: 1, pricePerDay: 1 });
+bikeSchema.index({
+  status: 1,
+  verificationStatus: 1,
+  pricePerDay: 1
+});
+
 bikeSchema.index({ owner: 1, status: 1 });
-bikeSchema.index({ brand: "text", model: "text", description: "text" });
-bikeSchema.index({ "location.campus": 1, status: 1 });
+
+bikeSchema.index({
+  brand: "text",
+  model: "text",
+  description: "text"
+});
+
+bikeSchema.index({
+  "location.campus": 1,
+  status: 1
+});
 
 const Bike = mongoose.model("Bike", bikeSchema);
 
