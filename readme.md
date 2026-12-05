@@ -3,7 +3,6 @@
 This is an overlay for the backend source tree in the uploaded `ghumigozip.zip`. It is **not a replacement for Modules 1–4**. Copy the contents of `server/src/` in this archive into your project's `server/src/`, allowing the included `app.js`, `models/Booking.js`, `utils/constants.js` and `middlewares/role.middleware.js` to replace the matching files.
 
 ## Included areas
-
 - Booking/rental request, owner acceptance/rejection, start, return request, completion and offline payment records.
 - Bike contact authorization for authenticated, student-verified users.
 - User and owner dashboard aggregates.
