@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 import {
@@ -30,7 +29,11 @@ const verificationSchema = new mongoose.Schema(
 
     applicantName: {
       type: String,
-      required: true,
+      required: function () {
+        return ["student_id", "aadhaar", "government_id"].includes(
+          this.type
+        );
+      },
       trim: true,
       minlength: 2,
       maxlength: 80
@@ -38,12 +41,20 @@ const verificationSchema = new mongoose.Schema(
 
     dateOfBirth: {
       type: Date,
-      required: true
+      required: function () {
+        return ["student_id", "aadhaar", "government_id"].includes(
+          this.type
+        );
+      }
     },
 
     ageAtSubmission: {
       type: Number,
-      required: true,
+      required: function () {
+        return ["student_id", "aadhaar", "government_id"].includes(
+          this.type
+        );
+      },
       min: 18,
       max: 100
     },
@@ -57,7 +68,7 @@ const verificationSchema = new mongoose.Schema(
 
       resourceType: {
         type: String,
-        enum: ["image"],
+        enum: ["image", "raw"],
         default: "image"
       },
 
@@ -69,7 +80,7 @@ const verificationSchema = new mongoose.Schema(
 
       format: {
         type: String,
-        enum: ["jpg", "jpeg", "png", "webp"],
+        enum: ["jpg", "jpeg", "png", "webp", "pdf"],
         required: true
       },
 
@@ -109,15 +120,17 @@ const verificationSchema = new mongoose.Schema(
       type: Date,
       default: null
     },
+
     documentType: {
-  type: String,
-  enum: [
-    "student_id",
-    "government_id",
-    "driving_license",
-    "masked_aadhaar"
-  ]
-},
+      type: String,
+      enum: [
+        "student_id",
+        "government_id",
+        "driving_license",
+        "masked_aadhaar",
+        "bike_rc"
+      ]
+    }
   },
   {
     timestamps: true
@@ -135,6 +148,7 @@ verificationSchema.index({
   type: 1,
   createdAt: 1
 });
+
 verificationSchema.index(
   { user: 1, type: 1 },
   {
@@ -148,6 +162,7 @@ verificationSchema.index(
     }
   }
 );
+
 const Verification = mongoose.model(
   "Verification",
   verificationSchema

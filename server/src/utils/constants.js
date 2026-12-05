@@ -39,7 +39,8 @@ export const BOOKING_STATUS = Object.freeze({
   COMPLETED: "completed",
   CANCELLED_BY_RENTER: "cancelled_by_renter",
   CANCELLED_BY_OWNER: "cancelled_by_owner",
-  CANCELLED_BY_ADMIN: "cancelled_by_admin"
+  CANCELLED_BY_ADMIN: "cancelled_by_admin",
+  DISPUTED: "disputed"
 });
 
 export const DISPUTE_STATUS = Object.freeze({
@@ -57,8 +58,6 @@ export const DISPUTE_TYPES = Object.freeze({
   MISCONDUCT: "misconduct",
   OTHER: "other"
 });
-
-
 
 export const BIKE_TYPES = Object.freeze({
   SCOOTER: "scooter",
