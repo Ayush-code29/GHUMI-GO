@@ -1,111 +1,206 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+/* =========================================
+   GHUMI-GO DESIGN SYSTEM
+========================================= */
+
+@theme {
+  --font-display: "DM Serif Display", Georgia, serif;
+  --font-sans: "Manrope", Arial, sans-serif;
+
+  --color-ivory: #f4f0e8;
+  --color-ink: #202522;
+  --color-sage: #657568;
+  --color-sand: #b9a58a;
+  --color-line: #dad6ce;
+  --color-muted: #747a72;
+}
+
+/* =========================================
+   GLOBAL STYLES
+========================================= */
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-ivory);
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  scroll-behavior: smooth;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-width: 320px;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+::selection {
+  background: #657568;
+  color: #fff;
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero-shell {
+  background: #f4f0e8;
+}
+
+.hero-grid {
+  opacity: 0.36;
+
+  background-image: linear-gradient(
+    to right,
+    transparent calc(8.333% - 1px),
+    #dad6ce 8.333%,
+    transparent calc(8.333% + 1px)
+  );
+
+  background-size: 8.333% 100%;
+
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 16%,
+    #000 82%,
+    transparent
+  );
+}
+
+.hero-orbit {
+  animation: orbit-breathe 8s ease-in-out infinite;
+}
+
+.hero-orbit-inner {
+  animation: orbit-breathe 8s ease-in-out infinite reverse;
+}
+
+@keyframes orbit-breathe {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: translate(-50%, -50%) scale(1.025);
+    opacity: 0.48;
+  }
+}
+
+/* =========================================
+   REUSABLE SECTION STYLES
+========================================= */
+
+.section-kicker {
   display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  align-items: center;
+  gap: 10px;
+
+  color: #657568;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.section-kicker > span {
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: currentColor;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+.section-kicker-light {
+  color: #aab6a9;
+}
+
+.section-heading {
+  font-family: var(--font-display);
+  font-size: clamp(3.1rem, 5.3vw, 5.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: #202522;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: '';
+
+  position: absolute;
+  left: 0;
+  right: 100%;
+  bottom: -8px;
+
+  height: 1px;
+  background: #657568;
+
+  transition: right 0.25s ease;
+}
+
+.nav-link:hover::after {
+  right: 0;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1023px) {
+  .hero-grid {
+    background-size: 16.666% 100%;
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+@media (max-width: 639px) {
+  .hero-grid {
+    opacity: 0.2;
+    background-size: 33.333% 100%;
+  }
+
+  .section-heading {
+    font-size: clamp(3rem, 12vw, 4.25rem);
   }
 }
-p {
-  margin: 0;
-}
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
+/* =========================================
+   ACCESSIBILITY: REDUCED MOTION
+========================================= */
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
