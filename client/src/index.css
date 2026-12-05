@@ -1,47 +1,57 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap");
 
 @import "tailwindcss";
 
-/* =========================================
-   GHUMI-GO DESIGN SYSTEM
-========================================= */
-
 @theme {
-  --font-display: "DM Serif Display", Georgia, serif;
-  --font-sans: "Manrope", Arial, sans-serif;
+  --font-display: "DM Serif Display", serif;
+  --font-sans: "Manrope", sans-serif;
 
   --color-ivory: #f4f0e8;
-  --color-ink: #202522;
+  --color-charcoal: #202522;
   --color-sage: #657568;
   --color-sand: #b9a58a;
-  --color-line: #dad6ce;
-  --color-muted: #747a72;
+  --color-border-soft: #dad6ce;
 }
 
-/* =========================================
-   GLOBAL STYLES
-========================================= */
-
 :root {
-  font-family: var(--font-sans);
-  color: var(--color-ink);
-  background: var(--color-ivory);
+  font-family: "Manrope", sans-serif;
+  color: #202522;
+  background: #f4f0e8;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  scroll-behavior: smooth;
+  font-optical-sizing: auto;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
 body {
   margin: 0;
   min-width: 320px;
+  min-height: 100vh;
+  background: #f4f0e8;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
 a {
@@ -50,149 +60,60 @@ a {
 }
 
 button {
-  font: inherit;
+  cursor: pointer;
 }
 
 ::selection {
   background: #657568;
-  color: #fff;
+  color: #ffffff;
 }
 
-/* =========================================
-   HERO SECTION
-========================================= */
-
-.hero-shell {
-  background: #f4f0e8;
+.site-container {
+  width: min(100% - 48px, 1280px);
+  margin-inline: auto;
 }
 
-.hero-grid {
-  opacity: 0.36;
-
-  background-image: linear-gradient(
-    to right,
-    transparent calc(8.333% - 1px),
-    #dad6ce 8.333%,
-    transparent calc(8.333% + 1px)
-  );
-
-  background-size: 8.333% 100%;
-
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    #000 16%,
-    #000 82%,
-    transparent
-  );
-}
-
-.hero-orbit {
-  animation: orbit-breathe 8s ease-in-out infinite;
-}
-
-.hero-orbit-inner {
-  animation: orbit-breathe 8s ease-in-out infinite reverse;
-}
-
-@keyframes orbit-breathe {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.8;
-  }
-
-  50% {
-    transform: translate(-50%, -50%) scale(1.025);
-    opacity: 0.48;
-  }
-}
-
-/* =========================================
-   REUSABLE SECTION STYLES
-========================================= */
-
-.section-kicker {
+.section-eyebrow {
   display: flex;
   align-items: center;
-  gap: 10px;
-
+  gap: 12px;
   color: #657568;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: 2.5px;
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
-.section-kicker > span {
-  display: inline-block;
+.section-eyebrow::before {
+  content: "";
   width: 28px;
   height: 1px;
-  background: currentColor;
-}
-
-.section-kicker-light {
-  color: #aab6a9;
-}
-
-.section-heading {
-  font-family: var(--font-display);
-  font-size: clamp(3.1rem, 5.3vw, 5.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-  color: #202522;
-}
-
-/* =========================================
-   NAVBAR
-========================================= */
-
-.nav-link {
-  position: relative;
-}
-
-.nav-link::after {
-  content: '';
-
-  position: absolute;
-  left: 0;
-  right: 100%;
-  bottom: -8px;
-
-  height: 1px;
   background: #657568;
-
-  transition: right 0.25s ease;
 }
 
-.nav-link:hover::after {
-  right: 0;
+::-webkit-scrollbar {
+  width: 9px;
 }
 
-/* =========================================
-   RESPONSIVE
-========================================= */
+::-webkit-scrollbar-track {
+  background: #f4f0e8;
+}
 
-@media (max-width: 1023px) {
-  .hero-grid {
-    background-size: 16.666% 100%;
+::-webkit-scrollbar-thumb {
+  background: #a6a99f;
+  border: 2px solid #f4f0e8;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #657568;
+}
+
+@media (max-width: 640px) {
+  .site-container {
+    width: min(100% - 36px, 1280px);
   }
 }
-
-@media (max-width: 639px) {
-  .hero-grid {
-    opacity: 0.2;
-    background-size: 33.333% 100%;
-  }
-
-  .section-heading {
-    font-size: clamp(3rem, 12vw, 4.25rem);
-  }
-}
-
-/* =========================================
-   ACCESSIBILITY: REDUCED MOTION
-========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   *,
