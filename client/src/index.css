@@ -1,3 +1,4 @@
+
 @import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap");
 
 @import "tailwindcss";
@@ -22,8 +23,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  font-optical-sizing: auto;
 }
 
 * {
@@ -92,6 +91,25 @@ button {
   background: #657568;
 }
 
+.hero-shade {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(13, 18, 15, 0.91) 0%,
+      rgba(13, 18, 15, 0.70) 34%,
+      rgba(13, 18, 15, 0.14) 75%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(10, 14, 12, 0.30),
+      transparent 45%
+    );
+}
+
+.bike-card {
+  box-shadow: 0 8px 28px rgba(46, 39, 30, 0.035);
+}
+
 ::-webkit-scrollbar {
   width: 9px;
 }
@@ -112,6 +130,20 @@ button {
 @media (max-width: 640px) {
   .site-container {
     width: min(100% - 36px, 1280px);
+  }
+
+  .hero-shade {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(13, 18, 15, 0.84),
+        rgba(13, 18, 15, 0.34)
+      ),
+      linear-gradient(
+        0deg,
+        rgba(10, 14, 12, 0.35),
+        transparent 60%
+      );
   }
 }
 

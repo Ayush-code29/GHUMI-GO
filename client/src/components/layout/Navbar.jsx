@@ -1,98 +1,174 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 
 const navLinks = [
-  { label: "Explore bikes", href: "#bikes" },
-  { label: "How it works", href: "#how-it-works" },
+  { label: "Explore Bikes", href: "#bikes" },
+  { label: "How It Works", href: "#how-it-works" },
   { label: "Why Ghumi-Go", href: "#why-ghumi-go" },
 ];
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      setIsScrolled(currentScrollY > 40);
+
+      // Hide navbar at the very top
+      if (currentScrollY < 80) {
+        setIsVisible(false);
+        setIsMobileOpen(false);
+      }
+      // Scrolling down: show navbar
+      else if (currentScrollY > lastScrollY) {
+        setIsVisible(true);
+        setIsMobileOpen(false);
+      }
+      // Scrolling up: hide navbar
+      else if (currentScrollY < lastScrollY) {
+        setIsVisible(false);
+        setIsMobileOpen(false);
+      }
+
+      lastScrollY = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
+  const headerStyle = isScrolled
+    ? "bg-[#F4F0E8] text-[#202522] shadow-[0_2px_18px_rgba(32,37,34,0.08)]"
+    : "bg-transparent text-white";
+
+  const linkStyle = isScrolled
+    ? "text-[#202522]/75 hover:text-[#202522]"
+    : "text-white/85 hover:text-white";
+
+  const closeMobileMenu = () => setIsMobileOpen(false);
 
   return (
-    <header className="relative z-50 border-b border-charcoal/10 bg-ivory">
-      <nav className="site-container flex h-[82px] items-center justify-between">
-        <a href="#" className="group flex flex-col leading-none">
-          <span className="font-sans text-[23px] font-extrabold tracking-[-1.5px]">
-            GHUMI<span className="text-sage">-GO</span>
-          </span>
-          <span className="mt-1 text-[9px] font-semibold uppercase tracking-[2.7px] text-charcoal/45">
-            Campus mobility
-          </span>
-        </a>
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transform transition-all duration-300 ease-in-out ${
+        isVisible
+          ? "translate-y-0 opacity-100"
+          : "-translate-y-full opacity-0 pointer-events-none"
+      } ${headerStyle}`}
+    >
+      <div className="site-container">
+        <div className="flex h-[76px] items-center justify-between">
 
-        <div className="hidden items-center gap-10 md:flex">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-[13px] font-semibold text-charcoal/65 transition-colors hover:text-sage"
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-
-        <div className="hidden items-center gap-5 md:flex">
+          {/* Brand */}
           <a
-            href="#login"
-            className="text-[13px] font-bold text-charcoal transition-colors hover:text-sage"
+            href="#"
+            onClick={closeMobileMenu}
+            className="text-[25px] font-extrabold tracking-[-1.5px]"
           >
-            Log in
+            GHUMI<span className="text-[#B9A58A]">-</span>GO
           </a>
 
-          <a
-            href="#bikes"
-            className="group inline-flex items-center gap-3 bg-charcoal px-5 py-3 text-[12px] font-bold text-white transition-colors hover:bg-sage"
-          >
-            Find your ride
-            <ArrowUpRight
-              size={15}
-              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </a>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="flex h-10 w-10 items-center justify-center border border-charcoal/15 md:hidden"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-      </nav>
-
-      {menuOpen && (
-        <div className="absolute left-0 top-full w-full border-b border-charcoal/10 bg-ivory px-6 py-7 shadow-lg md:hidden">
-          <div className="flex flex-col gap-6">
+          {/* Desktop navigation */}
+          <nav className="hidden items-center gap-9 md:flex">
             {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="text-sm font-semibold text-charcoal"
+                className={`text-[13px] font-semibold transition-colors duration-200 ${linkStyle}`}
               >
                 {link.label}
               </a>
             ))}
+          </nav>
 
+          {/* Desktop actions */}
+          <div className="hidden items-center gap-6 md:flex">
             <a
               href="#login"
-              onClick={() => setMenuOpen(false)}
-              className="border-t border-charcoal/10 pt-5 text-sm font-bold"
+              className={`text-[13px] font-semibold transition-colors ${linkStyle}`}
             >
               Log in
             </a>
 
             <a
               href="#bikes"
-              onClick={() => setMenuOpen(false)}
-              className="bg-charcoal px-5 py-4 text-center text-sm font-bold text-white"
+              className={`group flex items-center gap-2 rounded-lg px-5 py-3 text-[13px] font-bold transition-all duration-200 ${
+                isScrolled
+                  ? "bg-[#202522] text-white hover:bg-[#39423C]"
+                  : "bg-[#F4F0E8] text-[#202522] hover:bg-white"
+              }`}
             >
-              Find your ride
+              Find a ride
+              <ArrowUpRight
+                size={15}
+                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </a>
+          </div>
+
+          {/* Mobile menu button */}
+          <button
+            type="button"
+            onClick={() => setIsMobileOpen((prev) => !prev)}
+            className="flex h-10 w-10 items-center justify-center md:hidden"
+            aria-label={isMobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileOpen}
+          >
+            {isMobileOpen ? <X size={23} /> : <Menu size={23} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile navigation */}
+      {isMobileOpen && (
+        <div
+          className={`border-t px-5 pb-6 pt-5 md:hidden ${
+            isScrolled
+              ? "border-[#DAD6CE] bg-[#F4F0E8]"
+              : "border-white/15 bg-[#202522]"
+          }`}
+        >
+          <nav className="flex flex-col">
+            {navLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={closeMobileMenu}
+                className={`border-b py-4 text-sm font-semibold ${
+                  isScrolled
+                    ? "border-[#DAD6CE] text-[#202522]"
+                    : "border-white/10 text-white"
+                }`}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="mt-5 flex items-center justify-between">
+            <a
+              href="#login"
+              onClick={closeMobileMenu}
+              className="text-sm font-semibold"
+            >
+              Log in
+            </a>
+
+            <a
+              href="#bikes"
+              onClick={closeMobileMenu}
+              className="flex items-center gap-2 rounded-lg bg-[#F4F0E8] px-5 py-3 text-sm font-bold text-[#202522]"
+            >
+              Find a ride
+              <ArrowUpRight size={15} />
             </a>
           </div>
         </div>

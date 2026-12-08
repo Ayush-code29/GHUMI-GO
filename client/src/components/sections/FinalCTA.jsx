@@ -1,51 +1,42 @@
+
 import { ArrowUpRight } from "lucide-react";
+
+const ctaImage =
+  "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2200&q=90";
 
 export default function FinalCTA() {
   return (
-    <section className="relative overflow-hidden bg-[#dcded4] py-24 sm:py-32">
-      <div className="pointer-events-none absolute -right-32 top-1/2 h-[500px] w-[500px] -translate-y-1/2 rounded-full border border-charcoal/10" />
-      <div className="pointer-events-none absolute -right-12 top-1/2 h-[340px] w-[340px] -translate-y-1/2 rounded-full border border-charcoal/10" />
+    <section className="relative flex min-h-[430px] items-center overflow-hidden bg-[#202522] text-white sm:min-h-[500px]">
 
-      <div className="site-container relative z-10">
-        <div className="max-w-[740px]">
-          <p className="section-eyebrow">Your next journey awaits</p>
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${ctaImage})` }}
+      />
 
-          <h2 className="mt-6 font-display text-[clamp(3.4rem,7vw,6.5rem)] leading-[0.98] tracking-[-2px]">
-            The campus
-            <br />
-            is yours to
-            <br />
-            <span className="italic text-sage">explore.</span>
-          </h2>
+      <div className="absolute inset-0 bg-gradient-to-r from-[#111713]/90 via-[#111713]/60 to-[#111713]/10" />
 
-          <p className="mt-7 max-w-[390px] text-[13px] leading-7 text-charcoal/60">
-            Find a ride that fits your plans. Connect with your campus
-            community and take the longer way home.
-          </p>
+      <div className="site-container relative z-10 py-20">
+        <p className="mb-4 text-[10px] font-bold uppercase tracking-[2.5px] text-[#e2c8ad]">
+          Your next adventure awaits
+        </p>
 
-          <a
-            href="#bikes"
-            className="group mt-9 inline-flex items-center gap-7 bg-charcoal px-7 py-5 text-[12px] font-bold text-white transition-colors hover:bg-sage"
-          >
-            Explore available bikes
+        <h2 className="font-display text-[clamp(3.3rem,7vw,6rem)] leading-[0.95] tracking-[-2px]">
+          Ready to Ride?
+        </h2>
 
-            <ArrowUpRight
-              size={17}
-              className="transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
-            />
-          </a>
-        </div>
+        <p className="mt-5 max-w-[360px] text-sm text-white/80">
+          Your next adventure is just a click away.
+        </p>
 
-        <div className="mt-20 flex flex-col justify-between gap-3 border-t border-charcoal/15 pt-5 sm:flex-row sm:items-center">
-          <span className="text-[9px] font-bold uppercase tracking-[2.5px] text-charcoal/45">
-            Your campus. Your ride. Your freedom.
-          </span>
-
-          <span className="text-[9px] font-bold uppercase tracking-[2.5px] text-charcoal/45">
-            Move freely. Move responsibly.
-          </span>
-        </div>
+        <a
+          href="#bikes"
+          className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#f4e8d9] px-7 py-4 text-xs font-extrabold text-[#202522] transition hover:-translate-y-0.5 hover:bg-white"
+        >
+          Get Started
+          <ArrowUpRight size={16} />
+        </a>
       </div>
+
     </section>
   );
 }

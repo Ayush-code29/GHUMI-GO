@@ -1,24 +1,27 @@
+
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 
 import Hero from "./components/sections/Hero";
+import TrustStrip from "./components/sections/TrustStrip";
 import FeaturedBikes from "./components/sections/FeaturedBikes";
 import HowItWorks from "./components/sections/HowItWorks";
-import WhyGhumiGo from "./components/sections/WhyGhumiGo";
-import TrustSection from "./components/sections/TrustSection";
 import FinalCTA from "./components/sections/FinalCTA";
-
+import Testimonials from "./components/sections/Testimonials";
 function App() {
   return (
-    <div className="min-h-screen overflow-hidden bg-ivory text-charcoal">
+    <div
+      id="top"
+      className="min-h-screen overflow-hidden bg-ivory text-charcoal"
+    >
       <Navbar />
 
       <main>
         <Hero />
+        <TrustStrip />
         <FeaturedBikes />
         <HowItWorks />
-        <WhyGhumiGo />
-        <TrustSection />
+        <Testimonials />
         <FinalCTA />
       </main>
 

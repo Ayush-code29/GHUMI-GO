@@ -1,78 +1,95 @@
-import { ArrowUpRight } from "lucide-react";
+
+import {
+  CalendarDays,
+  Search,
+  ArrowRight,
+  Bike,
+} from "lucide-react";
 
 const steps = [
   {
-    number: "01",
-    title: "Find your ride",
-    description:
-      "Explore motorcycles listed by verified student owners around your campus.",
+    number: "1",
+    icon: Search,
+    title: "Find a Ride",
+    description: "Browse available bikes near you.",
   },
   {
-    number: "02",
-    title: "Connect & confirm",
-    description:
-      "Get in touch with the owner, discuss the details and send your rental request.",
+    number: "2",
+    icon: CalendarDays,
+    title: "Connect & Confirm",
+    description: "Discuss your plan and send a rental request.",
   },
   {
-    number: "03",
-    title: "Pick up & go",
-    description:
-      "Complete the handover inspection, collect your ride and enjoy the journey.",
+    number: "3",
+    icon: Bike,
+    title: "Ride & Explore",
+    description: "Complete the handover and hit the road.",
   },
 ];
 
+const image =
+  "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85";
+
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="bg-ivory py-24 sm:py-32">
-      <div className="site-container">
-        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+    <section
+      id="how-it-works"
+      className="relative overflow-hidden bg-[#d8d0c4]"
+    >
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${image})` }}
+      />
+
+      <div className="absolute inset-0 bg-gradient-to-r from-[#f0e5d8]/95 via-[#f0e5d8]/80 to-[#f0e5d8]/15" />
+
+      <div className="site-container relative z-10 py-20 sm:py-24">
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.5fr] lg:items-center">
+
           <div>
-            <p className="section-eyebrow">Simple by design</p>
-
-            <h2 className="mt-5 font-display text-[clamp(2.8rem,5vw,4.7rem)] leading-[1.02] tracking-[-1.5px]">
-              Three steps.
-              <br />
-              <span className="italic text-sage">One good ride.</span>
-            </h2>
-
-            <p className="mt-7 max-w-[350px] text-[13px] leading-7 text-charcoal/55">
-              Getting around campus should feel effortless. We make finding
-              and renting a motorcycle simple, clear and community-driven.
+            <p className="mb-3 text-[10px] font-semibold tracking-[1.5px] text-[#786b5c]">
+              HOW IT WORKS
             </p>
+
+            <h2 className="max-w-[400px] font-display text-[clamp(2.7rem,5vw,4rem)] leading-[0.98] tracking-[-1.5px]">
+              Get on the road
+              <br />
+              in 3 simple steps
+            </h2>
 
             <a
               href="#bikes"
-              className="mt-8 inline-flex items-center gap-3 bg-charcoal px-6 py-4 text-[11px] font-bold text-white transition-colors hover:bg-sage"
+              className="mt-7 inline-flex items-center gap-2 text-xs font-bold"
             >
-              Find your motorcycle
-              <ArrowUpRight size={16} />
+              Learn More
+              <ArrowRight size={15} />
             </a>
           </div>
 
-          <div>
-            {steps.map((step, index) => (
-              <div
-                key={step.number}
-                className={`grid grid-cols-[55px_1fr] gap-5 py-8 sm:grid-cols-[75px_1fr] sm:gap-8 ${
-                  index !== 0 ? "border-t border-charcoal/15" : ""
-                }`}
-              >
-                <span className="font-display text-[32px] italic text-sage sm:text-[42px]">
-                  {step.number}
+          <div className="grid gap-8 sm:grid-cols-3 sm:gap-5">
+            {steps.map(({ number, icon: Icon, title, description }) => (
+              <article key={number} className="max-w-[220px]">
+                <span className="mb-5 flex h-8 w-8 items-center justify-center rounded-full bg-[#202522] text-xs font-bold text-white">
+                  {number}
                 </span>
 
-                <div>
-                  <h3 className="font-display text-[27px] text-charcoal sm:text-[32px]">
-                    {step.title}
-                  </h3>
+                <Icon
+                  size={31}
+                  strokeWidth={1.4}
+                  className="mb-5 text-[#202522]"
+                />
 
-                  <p className="mt-3 max-w-[410px] text-[12px] leading-7 text-charcoal/55 sm:text-[13px]">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
+                <h3 className="font-display text-[24px] leading-tight">
+                  {title}
+                </h3>
+
+                <p className="mt-2 text-[11px] leading-6 text-[#4f4a43]">
+                  {description}
+                </p>
+              </article>
             ))}
           </div>
+
         </div>
       </div>
     </section>

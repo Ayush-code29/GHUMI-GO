@@ -1,75 +1,60 @@
 
-import { ArrowUpRight, Mail } from "lucide-react";
-
-const footerLinks = {
-  Explore: [
-    { label: "Explore bikes", href: "#bikes" },
-    { label: "How it works", href: "#how-it-works" },
-    { label: "Why Ghumi-Go", href: "#why-ghumi-go" },
-  ],
-  Account: [
-    { label: "Log in", href: "#login" },
-    { label: "Become an owner", href: "#become-owner" },
-  ],
-};
+const links = [
+  { label: "Explore Bikes", href: "#bikes" },
+  { label: "How It Works", href: "#how-it-works" },
+  { label: "Why Ghumi-Go", href: "#why-ghumi-go" },
+];
 
 export default function Footer() {
   return (
-    <footer className="bg-charcoal text-white">
-      <div className="site-container py-16 md:py-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-2">
+    <footer className="bg-[#171d19] text-[#f4f0e8]">
+      <div className="site-container flex flex-col gap-8 py-8 sm:flex-row sm:items-center sm:justify-between">
+
+        {/* Brand */}
+        <a
+          href="#top"
+          className="font-display text-[25px] tracking-tight"
+        >
+          GHUMI-GO
+        </a>
+
+        {/* Navigation */}
+        <nav className="flex flex-wrap gap-x-8 gap-y-3">
+          {links.map((link) => (
             <a
-              href="/"
-              className="font-display text-3xl tracking-tight"
+              key={link.label}
+              href={link.href}
+              className="text-[10px] font-semibold text-white/70 transition hover:text-white"
             >
-              ghumi<span className="text-sand">.</span>go
+              {link.label}
             </a>
-
-            <p className="mt-5 max-w-sm text-sm leading-7 text-white/60">
-              Your campus. Your ride. Your freedom.
-              Discover rides, connect with students and
-              explore your campus on your own terms.
-            </p>
-
-            <a
-              href="mailto:hello@ghumigo.in"
-              className="mt-7 inline-flex items-center gap-3 text-sm text-white/80 transition hover:text-sand"
-            >
-              <Mail size={17} strokeWidth={1.7} />
-              hello@ghumigo.in
-              <ArrowUpRight size={15} />
-            </a>
-          </div>
-
-          {Object.entries(footerLinks).map(([heading, links]) => (
-            <div key={heading}>
-              <h3 className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-sand">
-                {heading}
-              </h3>
-
-              <ul className="space-y-4">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      className="text-sm text-white/60 transition hover:text-white"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
           ))}
+        </nav>
+
+        {/* Social links */}
+        <div className="flex items-center gap-5 text-[11px] font-semibold text-white/70">
+          <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-white">
+            Instagram
+          </a>
+
+          <a href="https://youtube.com" target="_blank" rel="noreferrer" className="hover:text-white">
+            YouTube
+          </a>
+
+          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-white">
+            LinkedIn
+          </a>
         </div>
 
-        <div className="mt-16 flex flex-col justify-between gap-4 border-t border-white/10 pt-7 text-xs text-white/40 sm:flex-row">
+      </div>
+
+      <div className="border-t border-white/10">
+        <div className="site-container flex flex-col justify-between gap-2 py-4 text-[9px] text-white/40 sm:flex-row">
           <p>
             © {new Date().getFullYear()} Ghumi-Go. All rights reserved.
           </p>
 
-          <p>Made for campus explorers.</p>
+          <p>Your campus. Your ride. Your freedom.</p>
         </div>
       </div>
     </footer>
