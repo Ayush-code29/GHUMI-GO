@@ -1,178 +1,179 @@
 
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
-
-const navLinks = [
-  { label: "Explore Bikes", href: "#bikes" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Why Ghumi-Go", href: "#why-ghumi-go" },
-];
+import { Link, useLocation } from "react-router-dom";
+import { Bike, Menu, X, LogIn, UserPlus } from "lucide-react";
 
 export default function Navbar() {
   const [isVisible, setIsVisible] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+
+  const location = useLocation();
+
+  const isAuthPage =
+    location.pathname === "/login" ||
+    location.pathname === "/register";
 
   useEffect(() => {
+    if (isAuthPage) return;
+
     let lastScrollY = window.scrollY;
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      setIsScrolled(currentScrollY > 40);
 
-      // Hide navbar at the very top
       if (currentScrollY < 80) {
         setIsVisible(false);
-        setIsMobileOpen(false);
-      }
-      // Scrolling down: show navbar
-      else if (currentScrollY > lastScrollY) {
+        setMobileMenu(false);
+      } else if (currentScrollY > lastScrollY + 3) {
         setIsVisible(true);
-        setIsMobileOpen(false);
-      }
-      // Scrolling up: hide navbar
-      else if (currentScrollY < lastScrollY) {
+        setMobileMenu(false);
+      } else if (currentScrollY < lastScrollY - 3) {
         setIsVisible(false);
-        setIsMobileOpen(false);
+        setMobileMenu(false);
       }
 
       lastScrollY = currentScrollY;
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [isAuthPage]);
 
-  const headerStyle = isScrolled
-    ? "bg-[#F4F0E8] text-[#202522] shadow-[0_2px_18px_rgba(32,37,34,0.08)]"
-    : "bg-transparent text-white";
+  useEffect(() => {
+    setMobileMenu(false);
+  }, [location.pathname]);
 
-  const linkStyle = isScrolled
-    ? "text-[#202522]/75 hover:text-[#202522]"
-    : "text-white/85 hover:text-white";
+  if (isAuthPage) return null;
 
-  const closeMobileMenu = () => setIsMobileOpen(false);
+  const closeMenu = () => setMobileMenu(false);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transform transition-all duration-300 ease-in-out ${
+    <nav
+      className={`fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#171714]/95 shadow-[0_10px_35px_rgba(0,0,0,0.15)] backdrop-blur-xl transition-all duration-300 ease-in-out ${
         isVisible
           ? "translate-y-0 opacity-100"
           : "-translate-y-full opacity-0 pointer-events-none"
-      } ${headerStyle}`}
+      }`}
     >
-      <div className="site-container">
-        <div className="flex h-[76px] items-center justify-between">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 sm:px-8 lg:px-10">
 
-          {/* Brand */}
-          <a
-            href="#"
-            onClick={closeMobileMenu}
-            className="text-[25px] font-extrabold tracking-[-1.5px]"
-          >
-            GHUMI<span className="text-[#B9A58A]">-</span>GO
-          </a>
-
-          {/* Desktop navigation */}
-          <nav className="hidden items-center gap-9 md:flex">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className={`text-[13px] font-semibold transition-colors duration-200 ${linkStyle}`}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* Desktop actions */}
-          <div className="hidden items-center gap-6 md:flex">
-            <a
-              href="#login"
-              className={`text-[13px] font-semibold transition-colors ${linkStyle}`}
-            >
-              Log in
-            </a>
-
-            <a
-              href="#bikes"
-              className={`group flex items-center gap-2 rounded-lg px-5 py-3 text-[13px] font-bold transition-all duration-200 ${
-                isScrolled
-                  ? "bg-[#202522] text-white hover:bg-[#39423C]"
-                  : "bg-[#F4F0E8] text-[#202522] hover:bg-white"
-              }`}
-            >
-              Find a ride
-              <ArrowUpRight
-                size={15}
-                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
+        {/* Logo */}
+        <Link
+          to="/"
+          onClick={closeMenu}
+          className="flex items-center gap-3"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#f29f32]">
+            <Bike size={23} className="text-[#171714]" />
           </div>
 
-          {/* Mobile menu button */}
-          <button
-            type="button"
-            onClick={() => setIsMobileOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center md:hidden"
-            aria-label={isMobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMobileOpen}
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-white">
+              Ghumi-Go
+            </h1>
+
+            <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#f3a43b]">
+              Campus Rides
+            </p>
+          </div>
+        </Link>
+
+        {/* Desktop navigation */}
+        <div className="hidden items-center gap-3 sm:flex">
+
+          <Link
+            to="/consumer"
+            className="px-3 py-2 text-sm font-semibold text-white/70 transition hover:text-white"
           >
-            {isMobileOpen ? <X size={23} /> : <Menu size={23} />}
-          </button>
+            Find a Bike
+          </Link>
+
+          <Link
+            to="/host"
+            className="px-3 py-2 text-sm font-semibold text-white/70 transition hover:text-white"
+          >
+            List Your Bike
+          </Link>
+
+          <Link
+            to="/login"
+            className="flex items-center gap-2 rounded-[9px] border border-white/20 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-[#f29f32] hover:bg-white/10"
+          >
+            <LogIn size={16} />
+            Login
+          </Link>
+
+          <Link
+            to="/register"
+            className="flex items-center gap-2 rounded-[9px] bg-[#f29f32] px-5 py-2.5 text-sm font-extrabold text-[#171714] transition hover:bg-[#ffad42]"
+          >
+            <UserPlus size={16} />
+            Register
+          </Link>
+
         </div>
+
+        {/* Mobile toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileMenu((previous) => !previous)}
+          aria-label={mobileMenu ? "Close menu" : "Open menu"}
+          aria-expanded={mobileMenu}
+          className="rounded-[9px] border border-white/15 bg-white/5 p-2.5 text-white transition hover:bg-white/10 sm:hidden"
+        >
+          {mobileMenu ? <X size={21} /> : <Menu size={21} />}
+        </button>
+
       </div>
 
-      {/* Mobile navigation */}
-      {isMobileOpen && (
-        <div
-          className={`border-t px-5 pb-6 pt-5 md:hidden ${
-            isScrolled
-              ? "border-[#DAD6CE] bg-[#F4F0E8]"
-              : "border-white/15 bg-[#202522]"
-          }`}
-        >
-          <nav className="flex flex-col">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={closeMobileMenu}
-                className={`border-b py-4 text-sm font-semibold ${
-                  isScrolled
-                    ? "border-[#DAD6CE] text-[#202522]"
-                    : "border-white/10 text-white"
-                }`}
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+      {/* Mobile menu */}
+      {mobileMenu && (
+        <div className="border-t border-white/10 bg-[#171714] px-5 pb-5 pt-3 sm:hidden">
 
-          <div className="mt-5 flex items-center justify-between">
-            <a
-              href="#login"
-              onClick={closeMobileMenu}
-              className="text-sm font-semibold"
-            >
-              Log in
-            </a>
+          <div className="flex flex-col gap-1">
 
-            <a
-              href="#bikes"
-              onClick={closeMobileMenu}
-              className="flex items-center gap-2 rounded-lg bg-[#F4F0E8] px-5 py-3 text-sm font-bold text-[#202522]"
+            <Link
+              to="/consumer"
+              onClick={closeMenu}
+              className="rounded-lg px-4 py-3 text-sm font-semibold text-white/85 hover:bg-white/5"
             >
-              Find a ride
-              <ArrowUpRight size={15} />
-            </a>
+              Find a Bike
+            </Link>
+
+            <Link
+              to="/host"
+              onClick={closeMenu}
+              className="rounded-lg px-4 py-3 text-sm font-semibold text-white/85 hover:bg-white/5"
+            >
+              List Your Bike
+            </Link>
+
+            <Link
+              to="/login"
+              onClick={closeMenu}
+              className="mt-2 flex items-center justify-center gap-2 rounded-lg border border-white/15 px-4 py-3 text-sm font-semibold text-white"
+            >
+              <LogIn size={16} />
+              Login
+            </Link>
+
+            <Link
+              to="/register"
+              onClick={closeMenu}
+              className="flex items-center justify-center gap-2 rounded-lg bg-[#f29f32] px-4 py-3 text-sm font-extrabold text-[#171714]"
+            >
+              <UserPlus size={16} />
+              Register
+            </Link>
+
           </div>
         </div>
       )}
-    </header>
+    </nav>
   );
 }

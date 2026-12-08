@@ -1,23 +1,12 @@
 
-@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 @import "tailwindcss";
 
-@theme {
-  --font-display: "DM Serif Display", serif;
-  --font-sans: "Manrope", sans-serif;
-
-  --color-ivory: #f4f0e8;
-  --color-charcoal: #202522;
-  --color-sage: #657568;
-  --color-sand: #b9a58a;
-  --color-border-soft: #dad6ce;
-}
-
 :root {
-  font-family: "Manrope", sans-serif;
-  color: #202522;
-  background: #f4f0e8;
+  font-family: "Space Grotesk", sans-serif;
+  color: #171714;
+  background: #f5f3ee;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -38,13 +27,13 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f4f0e8;
+  background: #f5f3ee;
 }
 
 button,
 input,
-textarea,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -53,98 +42,30 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button {
-  cursor: pointer;
+img {
+  display: block;
+  max-width: 100%;
 }
 
 ::selection {
-  background: #657568;
-  color: #ffffff;
-}
-
-.site-container {
-  width: min(100% - 48px, 1280px);
-  margin-inline: auto;
-}
-
-.section-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #657568;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2.5px;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-.section-eyebrow::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: #657568;
-}
-
-.hero-shade {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(13, 18, 15, 0.91) 0%,
-      rgba(13, 18, 15, 0.70) 34%,
-      rgba(13, 18, 15, 0.14) 75%
-    ),
-    linear-gradient(
-      0deg,
-      rgba(10, 14, 12, 0.30),
-      transparent 45%
-    );
-}
-
-.bike-card {
-  box-shadow: 0 8px 28px rgba(46, 39, 30, 0.035);
+  background: #f29f32;
+  color: #171714;
 }
 
 ::-webkit-scrollbar {
-  width: 9px;
+  width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f4f0e8;
+  background: #f5f3ee;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #a6a99f;
-  border: 2px solid #f4f0e8;
+  background: #aaa69d;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #657568;
-}
-
-@media (max-width: 640px) {
-  .site-container {
-    width: min(100% - 36px, 1280px);
-  }
-
-  .hero-shade {
-    background:
-      linear-gradient(
-        90deg,
-        rgba(13, 18, 15, 0.84),
-        rgba(13, 18, 15, 0.34)
-      ),
-      linear-gradient(
-        0deg,
-        rgba(10, 14, 12, 0.35),
-        transparent 60%
-      );
-  }
+  background: #f29f32;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -152,8 +73,8 @@ button {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }
