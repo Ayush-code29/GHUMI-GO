@@ -3,16 +3,23 @@ import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 
 const reviews = [
   {
-    name: "Aarav Sharma",
+    name: "Sarthak Jain",
     college: "B.Tech, MANIT Bhopal",
-    initials: "AS",
+    initials: "SJ",
     quote:
       "Ghumi-Go makes it easier to connect with people on campus and plan a ride without the usual hassle.",
   },
   {
-    name: "Diya Patel",
-    college: "Engineering Student",
+    name: "Aditya raj",
+    college: "B.TECH MANIT BHOPAL",
     initials: "DP",
+    quote:
+      "A simple idea that makes campus mobility feel more accessible. I love having more ways to explore.",
+  },
+  {
+    name: "Abhinav Gupta",
+    college: "B.TECH MANIT BHOPAL",
+    initials: "AG",
     quote:
       "A simple idea that makes campus mobility feel more accessible. I love having more ways to explore.",
   },
