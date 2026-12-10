@@ -1,12 +1,15 @@
 
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
-
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Bricolage Grotesque", sans-serif;
+  --font-sans: "Figtree", sans-serif;
+}
+
 :root {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Figtree", sans-serif;
   color: #171714;
-  background: #f5f3ee;
+  background: #f4f0e8;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -27,7 +30,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #f5f3ee;
+  background: #f4f0e8;
 }
 
 button,
@@ -52,12 +55,28 @@ img {
   color: #171714;
 }
 
+.site-container {
+  width: min(100% - 40px, 1280px);
+  margin-inline: auto;
+}
+
+.section-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #9a7952;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f5f3ee;
+  background: #f4f0e8;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -66,6 +85,12 @@ img {
 
 ::-webkit-scrollbar-thumb:hover {
   background: #f29f32;
+}
+
+@media (min-width: 640px) {
+  .site-container {
+    width: min(100% - 64px, 1280px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
