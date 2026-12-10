@@ -1,95 +1,118 @@
 
+import { Link } from "react-router-dom";
 import {
-  CalendarDays,
-  Search,
-  ArrowRight,
+  ArrowUpRight,
   Bike,
+  CalendarCheck,
+  MessageCircle,
+  ShieldCheck,
 } from "lucide-react";
 
 const steps = [
   {
-    number: "1",
-    icon: Search,
-    title: "Find a Ride",
-    description: "Browse available bikes near you.",
-  },
-  {
-    number: "2",
-    icon: CalendarDays,
-    title: "Connect & Confirm",
-    description: "Discuss your plan and send a rental request.",
-  },
-  {
-    number: "3",
+    number: "01",
     icon: Bike,
-    title: "Ride & Explore",
-    description: "Complete the handover and hit the road.",
+    title: "Find your ride",
+    description:
+      "Browse approved bikes listed by students on your campus. Compare rental prices, deposits and bike details.",
+    detail: "Explore available listings",
+  },
+  {
+    number: "02",
+    icon: MessageCircle,
+    title: "Connect with the owner",
+    description:
+      "Complete student verification and use the available contact option to discuss the rental directly with the owner.",
+    detail: "Connect with a verified owner",
+  },
+  {
+    number: "03",
+    icon: CalendarCheck,
+    title: "Request & ride",
+    description:
+      "Submit your rental request on Ghumi-Go. Once the owner accepts, coordinate the handover and enjoy your ride.",
+    detail: "Make a rental request",
   },
 ];
-
-const image =
-  "https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2200&q=85";
 
 export default function HowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="relative overflow-hidden bg-[#d8d0c4]"
+      className="relative overflow-hidden bg-[#202522] py-20 text-white sm:py-28"
     >
       <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: `url(${image})` }}
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 top-0 h-[500px] w-[500px] rounded-full border border-white/[0.06]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 top-20 h-[340px] w-[340px] rounded-full border border-white/[0.06]"
       />
 
-      <div className="absolute inset-0 bg-gradient-to-r from-[#f0e5d8]/95 via-[#f0e5d8]/80 to-[#f0e5d8]/15" />
-
-      <div className="site-container relative z-10 py-20 sm:py-24">
-        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.5fr] lg:items-center">
-
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
           <div>
-            <p className="mb-3 text-[10px] font-semibold tracking-[1.5px] text-[#786b5c]">
-              HOW IT WORKS
+            <p className="mb-4 text-[10px] font-bold uppercase tracking-[2.5px] text-[#f29f32]">
+              Simple from start to finish
             </p>
 
-            <h2 className="max-w-[400px] font-display text-[clamp(2.7rem,5vw,4rem)] leading-[0.98] tracking-[-1.5px]">
-              Get on the road
+            <h2 className="max-w-lg font-display text-[clamp(2.8rem,5vw,4.7rem)] leading-[0.98] tracking-[-2px]">
+              Three steps.
               <br />
-              in 3 simple steps
+              <span className="text-[#f29f32]">One good ride.</span>
             </h2>
-
-            <a
-              href="#bikes"
-              className="mt-7 inline-flex items-center gap-2 text-xs font-bold"
-            >
-              Learn More
-              <ArrowRight size={15} />
-            </a>
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-3 sm:gap-5">
-            {steps.map(({ number, icon: Icon, title, description }) => (
-              <article key={number} className="max-w-[220px]">
-                <span className="mb-5 flex h-8 w-8 items-center justify-center rounded-full bg-[#202522] text-xs font-bold text-white">
+          <div className="max-w-lg lg:justify-self-end">
+            <p className="text-sm leading-7 text-white/55">
+              Renting on campus should feel straightforward. Ghumi-Go
+              brings listings, student verification and rental requests
+              together in one place.
+            </p>
+
+            <Link
+              to="/consumer"
+              className="mt-6 inline-flex items-center gap-2 border-b border-white/30 pb-2 text-xs font-bold text-white transition hover:border-[#f29f32] hover:text-[#f29f32]"
+            >
+              Find a bike
+              <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-16 grid gap-0 border-y border-white/10 md:grid-cols-3">
+          {steps.map(({ number, icon: Icon, title, description, detail }, index) => (
+            <article
+              key={number}
+              className={`group relative py-9 md:px-8 md:py-11 ${
+                index !== 0 ? "border-t border-white/10 md:border-l md:border-t-0" : ""
+              } ${index === 0 ? "md:pl-0" : ""}`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-display text-5xl font-bold tracking-[-2px] text-white/15 transition group-hover:text-[#f29f32]/70">
                   {number}
                 </span>
 
-                <Icon
-                  size={31}
-                  strokeWidth={1.4}
-                  className="mb-5 text-[#202522]"
-                />
+                <div className="flex h-12 w-12 items-center justify-center border border-white/15 text-[#f29f32] transition group-hover:border-[#f29f32] group-hover:bg-[#f29f32] group-hover:text-[#171714]">
+                  <Icon size={22} strokeWidth={1.5} />
+                </div>
+              </div>
 
-                <h3 className="font-display text-[24px] leading-tight">
-                  {title}
-                </h3>
+              <h3 className="mt-10 font-display text-[27px] leading-tight">
+                {title}
+              </h3>
 
-                <p className="mt-2 text-[11px] leading-6 text-[#4f4a43]">
-                  {description}
-                </p>
-              </article>
-            ))}
-          </div>
+              <p className="mt-4 max-w-[310px] text-[12px] leading-7 text-white/50">
+                {description}
+              </p>
 
+              <p className="mt-7 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[1.2px] text-[#f29f32]">
+                <ShieldCheck size={14} />
+                {detail}
+              </p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
