@@ -1,11 +1,9 @@
 
-import { useQuery } from "@tanstack/react-query";
 import { MessageSquareQuote, Star } from "lucide-react";
-
-import { getPublicReviews } from "../../services/api";
 
 function ReviewCard({ review }) {
   const name = review.reviewer?.name || "Ghumi-Go student";
+
   const bikeName = review.bike
     ? `${review.bike.brand} ${review.bike.model}`
     : "Campus ride";
@@ -20,7 +18,10 @@ function ReviewCard({ review }) {
             className="text-[#f29f32]"
           />
 
-          <div className="flex gap-1" aria-label={`${review.rating} out of 5 stars`}>
+          <div
+            className="flex gap-1"
+            aria-label={`${review.rating} out of 5 stars`}
+          >
             {Array.from({ length: 5 }).map((_, index) => (
               <Star
                 key={index}
@@ -52,7 +53,9 @@ function ReviewCard({ review }) {
           )}
 
           <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-white">{name}</p>
+            <p className="truncate text-xs font-bold text-white">
+              {name}
+            </p>
             <p className="mt-1 truncate text-[10px] text-white/40">
               Verified rental experience
             </p>
@@ -68,12 +71,9 @@ function ReviewCard({ review }) {
 }
 
 export default function Testimonials() {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["public-reviews"],
-    queryFn: () => getPublicReviews({ page: 1, limit: 3 }),
-  });
-
-  const reviews = data?.data || [];
+  // Reviews API integration will be added in a later phase.
+  // Do not display fabricated reviews.
+  const reviews = [];
 
   return (
     <section className="bg-[#171714] py-20 text-white sm:py-28">
@@ -98,40 +98,16 @@ export default function Testimonials() {
           </p>
         </div>
 
-        {isLoading && (
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-[250px] animate-pulse border border-white/10 bg-[#242824]"
-              />
-            ))}
-          </div>
-        )}
-
-        {isError && (
-          <p className="mt-10 border border-white/10 px-6 py-8 text-sm text-white/55">
-            Reviews are temporarily unavailable. Please check back later.
-          </p>
-        )}
-
-        {!isLoading && !isError && reviews.length === 0 && (
+        {reviews.length === 0 && (
           <div className="mt-12 border border-white/10 bg-[#202522] px-6 py-10">
             <p className="font-display text-2xl">
               The first stories are yet to come.
             </p>
+
             <p className="mt-3 max-w-lg text-sm leading-7 text-white/50">
               Once students complete rentals and share their experiences,
               their genuine reviews will appear here.
             </p>
-          </div>
-        )}
-
-        {!isLoading && !isError && reviews.length > 0 && (
-          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {reviews.map((review) => (
-              <ReviewCard key={review._id} review={review} />
-            ))}
           </div>
         )}
       </div>

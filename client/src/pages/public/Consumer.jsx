@@ -1,26 +1,23 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  ArrowDownWideNarrow,
+  ArrowLeft,
   ArrowRight,
   Bike,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Fuel,
-  Gauge,
-  MapPin,
-  RotateCcw,
   Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 
-import { getPublicBikes } from "../../services/api";
+import BikeCard from "../../components/bikes/BikeCard";
+import {
+  getPublicBikes,
+  getApiErrorMessage,
+} from "../../services/api";
 
-const INITIAL_FILTERS = {
+const initialFilters = {
+  search: "",
   bikeType: "",
   fuelType: "",
   transmission: "",
@@ -29,611 +26,407 @@ const INITIAL_FILTERS = {
   sort: "newest",
 };
 
-const BIKE_TYPES = [
-  { label: "All types", value: "" },
-  { label: "Motorcycles", value: "motorcycle" },
-  { label: "Scooters", value: "scooter" },
-  { label: "Electric", value: "electric" },
-];
-
-const FUEL_TYPES = [
-  { label: "Any fuel", value: "" },
-  { label: "Petrol", value: "petrol" },
-  { label: "Diesel", value: "diesel" },
-  { label: "Electric", value: "electric" },
-  { label: "Hybrid", value: "hybrid" },
-];
-
-const SORT_OPTIONS = [
-  { label: "Newest first", value: "newest" },
-  { label: "Price: low to high", value: "price_asc" },
-  { label: "Price: high to low", value: "price_desc" },
-  { label: "Top rated", value: "rating" },
-];
-
-const formatPrice = (amount) =>
-  new Intl.NumberFormat("en-IN", {
-    maximumFractionDigits: 0,
-  }).format(amount || 0);
-
-function FilterSelect({ label, value, onChange, options }) {
-  return (
-    <label className="block">
-      <span className="mb-2 block text-[11px] font-bold uppercase tracking-[1px] text-[#77736b]">
-        {label}
-      </span>
-
-      <div className="relative">
-        <select
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          className="h-11 w-full appearance-none border border-[#ded8ce] bg-white px-3 pr-9 text-sm text-[#202522] outline-none transition focus:border-[#b17b3e]"
-        >
-          {options.map((option) => (
-            <option key={option.value || "all"} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-
-        <ChevronDown
-          size={15}
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#77736b]"
-        />
-      </div>
-    </label>
-  );
-}
-
-function BikeCard({ bike }) {
-  const image = bike.images?.[0]?.url;
-  const ownerName = bike.owner?.name || "Campus student";
-  const campus = bike.location?.campus || "Campus";
-  const rating = Number(bike.averageRating || 0);
-  const bikeName = `${bike.brand} ${bike.model}`;
-
-  return (
-    <article className="group overflow-hidden border border-[#e2ddd4] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#c7b99f] hover:shadow-[0_18px_45px_-30px_rgba(32,37,34,0.35)]">
-      <div className="relative h-[220px] overflow-hidden bg-[#e9e4da] sm:h-[235px]">
-        {image ? (
-          <img
-            src={image}
-            alt={bikeName}
-            loading="lazy"
-            className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-[#a69b89]">
-            <Bike size={54} strokeWidth={1} />
-          </div>
-        )}
-
-        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 bg-[#f4f0e8] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[1px] text-[#385d43]">
-          <Check size={12} />
-          Verified listing
-        </span>
-
-        <span className="absolute bottom-4 right-4 bg-[#171714]/85 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[1px] text-white">
-          {bike.bikeType || "Bike"}
-        </span>
-      </div>
-
-      <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#9a7952]">
-              {bike.modelYear || "—"} · {bike.fuelType || "—"}
-            </p>
-
-            <h3 className="mt-2 truncate font-display text-[22px] font-bold leading-tight text-[#202522]">
-              {bikeName}
-            </h3>
-          </div>
-
-          {rating > 0 && (
-            <div className="shrink-0 text-right">
-              <p className="text-sm font-extrabold text-[#202522]">
-                {rating.toFixed(1)}
-                <span className="ml-1 text-[#b17b3e]">★</span>
-              </p>
-              <p className="mt-0.5 text-[9px] text-[#8b857b]">
-                {bike.totalReviews || 0} reviews
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-b border-[#eeeae3] pb-4 text-[11px] text-[#77736b]">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin size={13} />
-            {bike.location?.area || campus}
-          </span>
-
-          <span className="inline-flex items-center gap-1.5 capitalize">
-            <Gauge size={13} />
-            {bike.transmission || "—"}
-          </span>
-
-          <span className="inline-flex items-center gap-1.5 capitalize">
-            <Fuel size={13} />
-            {bike.fuelType || "—"}
-          </span>
-        </div>
-
-        <div className="mt-4 flex items-end justify-between gap-3">
-          <div>
-            <p className="text-[10px] text-[#8b857b]">
-              Rent per day
-            </p>
-            <p className="mt-1 text-xl font-extrabold tracking-tight text-[#202522]">
-              ₹{formatPrice(bike.pricePerDay)}
-              <span className="ml-1 text-[11px] font-medium text-[#8b857b]">
-                / day
-              </span>
-            </p>
-
-            {bike.securityDeposit > 0 && (
-              <p className="mt-1 text-[10px] text-[#8b857b]">
-                ₹{formatPrice(bike.securityDeposit)} security deposit
-              </p>
-            )}
-          </div>
-
-          <div className="max-w-[115px] text-right">
-            <p className="truncate text-[10px] font-semibold text-[#202522]">
-              {ownerName}
-            </p>
-            <p className="mt-1 text-[9px] text-[#8b857b]">
-              Listed by student
-            </p>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function BikeCardSkeleton() {
-  return (
-    <div className="animate-pulse overflow-hidden border border-[#e2ddd4] bg-white">
-      <div className="h-[220px] bg-[#e9e4da]" />
-      <div className="space-y-4 p-5">
-        <div className="h-3 w-24 bg-[#e9e4da]" />
-        <div className="h-6 w-3/4 bg-[#e9e4da]" />
-        <div className="h-4 w-full bg-[#e9e4da]" />
-        <div className="h-8 w-1/2 bg-[#e9e4da]" />
-      </div>
-    </div>
-  );
-}
-
-function FilterPanel({
-  filters,
-  setFilters,
-  onReset,
-  onApply,
-  mobile = false,
-}) {
-  const update = (key, value) => {
-    setFilters((current) => ({
-      ...current,
-      [key]: value,
-    }));
-  };
-
-  return (
-    <div className={mobile ? "space-y-6" : "space-y-6"}>
-      <div className="flex items-center justify-between">
-        <h3 className="font-display text-xl font-bold text-[#202522]">
-          Filters
-        </h3>
-
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#9a7952] hover:text-[#202522]"
-        >
-          <RotateCcw size={12} />
-          Reset all
-        </button>
-      </div>
-
-      <div className="space-y-5">
-        <FilterSelect
-          label="Vehicle type"
-          value={filters.bikeType}
-          onChange={(value) => update("bikeType", value)}
-          options={BIKE_TYPES}
-        />
-
-        <FilterSelect
-          label="Fuel type"
-          value={filters.fuelType}
-          onChange={(value) => update("fuelType", value)}
-          options={FUEL_TYPES}
-        />
-
-        <FilterSelect
-          label="Transmission"
-          value={filters.transmission}
-          onChange={(value) => update("transmission", value)}
-          options={[
-            { label: "Any transmission", value: "" },
-            { label: "Manual", value: "manual" },
-            { label: "Automatic", value: "automatic" },
-          ]}
-        />
-      </div>
-
-      <div className="border-t border-[#e8e2d8] pt-5">
-        <p className="mb-3 text-[11px] font-bold uppercase tracking-[1px] text-[#77736b]">
-          Daily rental budget
-        </p>
-
-        <div className="grid grid-cols-2 gap-3">
-          <label>
-            <span className="mb-1.5 block text-[10px] text-[#8b857b]">
-              Minimum (₹)
-            </span>
-            <input
-              type="number"
-              min="0"
-              value={filters.minPrice}
-              onChange={(event) => update("minPrice", event.target.value)}
-              placeholder="Min"
-              className="h-11 w-full border border-[#ded8ce] bg-white px-3 text-sm outline-none focus:border-[#b17b3e]"
-            />
-          </label>
-
-          <label>
-            <span className="mb-1.5 block text-[10px] text-[#8b857b]">
-              Maximum (₹)
-            </span>
-            <input
-              type="number"
-              min="0"
-              value={filters.maxPrice}
-              onChange={(event) => update("maxPrice", event.target.value)}
-              placeholder="Max"
-              className="h-11 w-full border border-[#ded8ce] bg-white px-3 text-sm outline-none focus:border-[#b17b3e]"
-            />
-          </label>
-        </div>
-      </div>
-
-      {mobile && (
-        <button
-          type="button"
-          onClick={onApply}
-          className="flex h-12 w-full items-center justify-center gap-2 bg-[#f29f32] text-sm font-extrabold text-[#171714] transition hover:bg-[#e8952d]"
-        >
-          Show bikes
-          <ArrowRight size={16} />
-        </button>
-      )}
-    </div>
-  );
-}
-
 export default function Consumer() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [searchInput, setSearchInput] = useState(
-    searchParams.get("search") || ""
-  );
-  const [filters, setFilters] = useState({
-    ...INITIAL_FILTERS,
+  const [filters, setFilters] = useState(() => ({
+    ...initialFilters,
+    search: searchParams.get("search") || "",
     bikeType: searchParams.get("bikeType") || "",
+    fuelType: searchParams.get("fuelType") || "",
+    transmission: searchParams.get("transmission") || "",
+    minPrice: searchParams.get("minPrice") || "",
+    maxPrice: searchParams.get("maxPrice") || "",
+    sort: searchParams.get("sort") || "newest",
+  }));
+
+  const [bikes, setBikes] = useState([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    total: 0,
+    totalPages: 1,
+    hasNextPage: false,
+    hasPreviousPage: false,
   });
 
-  const [page, setPage] = useState(1);
-  const [bikes, setBikes] = useState([]);
-  const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-  const [appliedSearch, setAppliedSearch] = useState(
-    searchParams.get("search") || ""
+
+  const currentPage = Math.max(
+    1,
+    Number(searchParams.get("page")) || 1
   );
 
-  const requestParams = useMemo(() => {
-    const params = {
-      page,
-      limit: 9,
-      sort: filters.sort,
-    };
-
-    if (appliedSearch.trim()) params.search = appliedSearch.trim();
-
-    [
-      "bikeType",
-      "fuelType",
-      "transmission",
-      "minPrice",
-      "maxPrice",
-    ].forEach((key) => {
-      const value = filters[key];
-      if (value !== "") params[key] = value;
-    });
-
-    return params;
-  }, [page, filters, appliedSearch]);
+  const queryString = searchParams.toString();
 
   useEffect(() => {
-    let ignore = false;
+    const controller = new AbortController();
 
     const fetchBikes = async () => {
       setLoading(true);
       setError("");
 
       try {
-        const response = await getPublicBikes(requestParams);
-
-        if (ignore) return;
-
-        setBikes(Array.isArray(response.data) ? response.data : []);
-        setPagination(response.pagination || null);
-      } catch (err) {
-        if (ignore) return;
-
-        setBikes([]);
-        setPagination(null);
-        setError(
-          err.response?.data?.message ||
-            "We couldn't load the bikes right now. Please try again."
+        const params = Object.fromEntries(
+          new URLSearchParams(queryString)
         );
+
+        const response = await getPublicBikes(
+          {
+            ...params,
+            page: currentPage,
+            limit: 9,
+          },
+          { signal: controller.signal }
+        );
+
+        setBikes(response.data || []);
+        setPagination(
+          response.pagination || {
+            page: 1,
+            total: response.data?.length || 0,
+            totalPages: 1,
+            hasNextPage: false,
+            hasPreviousPage: false,
+          }
+        );
+      } catch (err) {
+        if (err.code !== "ERR_CANCELED") {
+          setError(getApiErrorMessage(err));
+          setBikes([]);
+        }
       } finally {
-        if (!ignore) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchBikes();
 
-    return () => {
-      ignore = true;
-    };
-  }, [requestParams]);
+    return () => controller.abort();
+  }, [queryString, currentPage]);
 
-  const handleSearch = (event) => {
+  useEffect(() => {
+    setFilters({
+      ...initialFilters,
+      search: searchParams.get("search") || "",
+      bikeType: searchParams.get("bikeType") || "",
+      fuelType: searchParams.get("fuelType") || "",
+      transmission: searchParams.get("transmission") || "",
+      minPrice: searchParams.get("minPrice") || "",
+      maxPrice: searchParams.get("maxPrice") || "",
+      sort: searchParams.get("sort") || "newest",
+    });
+  }, [queryString]);
+
+  const updateFilter = (key, value) => {
+    setFilters((previous) => ({
+      ...previous,
+      [key]: value,
+    }));
+  };
+
+  const applyFilters = (event) => {
     event.preventDefault();
-    setPage(1);
-    setAppliedSearch(searchInput.trim());
 
-    const nextParams = new URLSearchParams(searchParams);
+    const params = new URLSearchParams();
 
-    if (searchInput.trim()) {
-      nextParams.set("search", searchInput.trim());
-    } else {
-      nextParams.delete("search");
-    }
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== "" && value !== "newest") {
+        params.set(key, value);
+      }
+    });
 
-    setSearchParams(nextParams, { replace: true });
+    params.set("page", "1");
+    setSearchParams(params);
   };
 
-  const applyFilters = () => {
-    setPage(1);
-    setMobileFiltersOpen(false);
+  const clearFilters = () => {
+    setFilters(initialFilters);
+    setSearchParams({});
   };
 
-  const resetFilters = () => {
-    setFilters(INITIAL_FILTERS);
-    setPage(1);
-    setSearchInput("");
-    setAppliedSearch("");
-    setSearchParams({}, { replace: true });
-    setMobileFiltersOpen(false);
+  const changePage = (page) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("page", String(page));
+    setSearchParams(params);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
   };
 
-  const hasFilters =
-    appliedSearch ||
-    filters.bikeType ||
-    filters.fuelType ||
-    filters.transmission ||
-    filters.minPrice !== "" ||
-    filters.maxPrice !== "";
-
-  const total = pagination?.total ?? bikes.length;
-  const totalPages = pagination?.totalPages ?? 1;
+  const hasFilters = Object.entries(filters).some(
+    ([key, value]) =>
+      key !== "sort" && value !== ""
+  );
 
   return (
-    <main className="min-h-screen bg-[#f4f0e8] pb-20 pt-28">
-      {/* Page heading */}
-      <section className="border-b border-[#ded8ce]">
-        <div className="mx-auto max-w-7xl px-5 pb-9 sm:px-8 lg:px-10">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="mb-3 text-[10px] font-extrabold uppercase tracking-[2.5px] text-[#9a7952]">
-                Ghumi-Go / Explore
-              </p>
+    <div className="min-h-screen bg-[#f4f0e8] pb-20 pt-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="mb-10 border-b border-[#d8d2c8] pb-8">
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[2px] text-[#8b7967]">
+            GHUMI-GO MARKETPLACE
+          </p>
 
-              <h1 className="font-display text-[clamp(2.8rem,6vw,5rem)] font-bold leading-[0.95] tracking-[-2px] text-[#202522]">
-                Find your
-                <br className="sm:hidden" /> next ride.
+          <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+            <div>
+              <h1 className="font-['Bricolage_Grotesque',sans-serif] text-4xl font-extrabold tracking-tight text-[#202522] sm:text-6xl">
+                Find your next ride.
               </h1>
 
-              <p className="mt-4 max-w-xl text-sm leading-7 text-[#77736b]">
-                Explore bikes listed by students around your campus.
-                Compare the details, find a ride that fits your budget
-                and plan your next journey.
+              <p className="mt-3 max-w-xl text-sm leading-6 text-[#77736c] sm:text-base">
+                Discover bikes and scooters listed by fellow
+                students around your campus.
               </p>
             </div>
 
-            <div className="hidden border-l border-[#d8d0c3] pl-5 sm:block">
-              <p className="font-display text-3xl font-bold text-[#202522]">
-                {loading ? "—" : total}
-              </p>
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-[1.5px] text-[#8b857b]">
-                Available listings
-              </p>
-            </div>
-          </div>
-
-          {/* Search bar */}
-          <form
-            onSubmit={handleSearch}
-            className="mt-8 flex flex-col gap-2 border border-[#ded8ce] bg-white p-2 sm:flex-row sm:items-center"
-          >
-            <div className="flex min-h-[48px] flex-1 items-center gap-3 px-3">
-              <Search size={18} className="shrink-0 text-[#9a7952]" />
-              <input
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Search by bike name, brand or model..."
-                className="w-full bg-transparent text-sm text-[#202522] outline-none placeholder:text-[#aaa49a]"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="flex min-h-[48px] items-center justify-center gap-2 bg-[#f29f32] px-7 text-sm font-extrabold text-[#171714] transition hover:bg-[#e8952d]"
+            <Link
+              to="/"
+              className="flex w-fit items-center gap-2 text-sm font-bold text-[#202522] underline decoration-[#b9a58a] underline-offset-4"
             >
-              Search bikes
-              <ArrowRight size={16} />
-            </button>
-          </form>
-        </div>
-      </section>
-
-      {/* Listings and filters */}
-      <section className="mx-auto max-w-7xl px-5 pt-8 sm:px-8 lg:px-10">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-[#9a7952]">
-              Explore the collection
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-bold text-[#202522]">
-              Available bikes
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex h-10 items-center gap-2 border border-[#d8d0c3] bg-white px-3 text-xs font-bold text-[#202522] lg:hidden"
-            >
-              <SlidersHorizontal size={15} />
-              Filters
-            </button>
-
-            <label className="relative flex h-10 items-center gap-2 border border-[#d8d0c3] bg-white px-3">
-              <ArrowDownWideNarrow
-                size={15}
-                className="text-[#9a7952]"
-              />
-              <select
-                value={filters.sort}
-                onChange={(event) => {
-                  setFilters((current) => ({
-                    ...current,
-                    sort: event.target.value,
-                  }));
-                  setPage(1);
-                }}
-                className="max-w-[155px] appearance-none bg-transparent pr-4 text-xs font-semibold text-[#202522] outline-none"
-                aria-label="Sort bikes"
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                size={13}
-                className="pointer-events-none absolute right-2 text-[#77736b]"
-              />
-            </label>
+              <ArrowLeft size={15} />
+              Back to home
+            </Link>
           </div>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-[245px_minmax(0,1fr)]">
-          {/* Desktop filter sidebar */}
-          <aside className="hidden self-start border border-[#ded8ce] bg-[#f8f6f0] p-5 lg:sticky lg:top-24 lg:block">
-            <FilterPanel
-              filters={filters}
-              setFilters={setFilters}
-              onReset={resetFilters}
-            />
-
-            <button
-              type="button"
-              onClick={applyFilters}
-              className="mt-7 flex h-11 w-full items-center justify-center gap-2 bg-[#202522] text-xs font-bold text-white transition hover:bg-[#343b35]"
-            >
-              Apply filters
-              <ArrowRight size={15} />
-            </button>
-          </aside>
-
-          {/* Bikes */}
-          <div className="min-w-0">
-            <div className="mb-5 flex items-center justify-between">
-              <p className="text-xs text-[#77736b]">
-                {loading
-                  ? "Finding available rides..."
-                  : `Showing ${bikes.length} of ${total} bikes`}
-              </p>
+        <div className="grid items-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+          <aside className="border border-[#ded9cf] bg-white p-5">
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-[#202522]">
+                <SlidersHorizontal size={16} />
+                Refine your search
+              </h2>
 
               {hasFilters && (
                 <button
                   type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#9a7952] hover:text-[#202522]"
+                  onClick={clearFilters}
+                  className="text-xs font-semibold text-[#9b6130] hover:underline"
                 >
-                  <X size={13} />
-                  Clear filters
+                  Clear
                 </button>
               )}
             </div>
 
-            {error && (
-              <div className="border border-[#e5c7bd] bg-[#fff8f5] p-6">
-                <p className="font-bold text-[#8d4033]">
-                  Couldn't load bikes
+            <form onSubmit={applyFilters} className="space-y-5">
+              <div>
+                <label className="mb-2 block text-xs font-bold text-[#55534e]">
+                  Search
+                </label>
+
+                <div className="flex items-center border border-[#ded9cf] px-3">
+                  <Search size={15} className="shrink-0 text-[#8b867e]" />
+
+                  <input
+                    value={filters.search}
+                    onChange={(event) =>
+                      updateFilter("search", event.target.value)
+                    }
+                    placeholder="Activa, Honda..."
+                    className="h-11 min-w-0 flex-1 bg-transparent px-2 text-sm outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-bold text-[#55534e]">
+                  Vehicle type
+                </label>
+
+                <select
+                  value={filters.bikeType}
+                  onChange={(event) =>
+                    updateFilter("bikeType", event.target.value)
+                  }
+                  className="h-11 w-full border border-[#ded9cf] bg-white px-3 text-sm outline-none focus:border-[#b9a58a]"
+                >
+                  <option value="">All vehicles</option>
+                  <option value="motorcycle">Motorcycles</option>
+                  <option value="scooter">Scooters</option>
+                  <option value="electric">Electric</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-bold text-[#55534e]">
+                  Fuel type
+                </label>
+
+                <select
+                  value={filters.fuelType}
+                  onChange={(event) =>
+                    updateFilter("fuelType", event.target.value)
+                  }
+                  className="h-11 w-full border border-[#ded9cf] bg-white px-3 text-sm outline-none focus:border-[#b9a58a]"
+                >
+                  <option value="">Any fuel type</option>
+                  <option value="petrol">Petrol</option>
+                  <option value="electric">Electric</option>
+                  <option value="diesel">Diesel</option>
+                  <option value="hybrid">Hybrid</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-bold text-[#55534e]">
+                  Transmission
+                </label>
+
+                <select
+                  value={filters.transmission}
+                  onChange={(event) =>
+                    updateFilter("transmission", event.target.value)
+                  }
+                  className="h-11 w-full border border-[#ded9cf] bg-white px-3 text-sm outline-none focus:border-[#b9a58a]"
+                >
+                  <option value="">Any transmission</option>
+                  <option value="manual">Manual</option>
+                  <option value="automatic">Automatic</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-bold text-[#55534e]">
+                  Daily rental price
+                </label>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Min ₹"
+                    value={filters.minPrice}
+                    onChange={(event) =>
+                      updateFilter("minPrice", event.target.value)
+                    }
+                    className="h-11 w-full border border-[#ded9cf] px-3 text-sm outline-none focus:border-[#b9a58a]"
+                  />
+
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Max ₹"
+                    value={filters.maxPrice}
+                    onChange={(event) =>
+                      updateFilter("maxPrice", event.target.value)
+                    }
+                    className="h-11 w-full border border-[#ded9cf] px-3 text-sm outline-none focus:border-[#b9a58a]"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="flex h-12 w-full items-center justify-center gap-2 bg-[#202522] text-sm font-bold text-white transition hover:bg-[#39433c]"
+              >
+                Apply filters
+                <ArrowRight size={16} />
+              </button>
+            </form>
+          </aside>
+
+          <section className="min-w-0">
+            <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[#d8d2c8] pb-5 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-sm font-bold text-[#202522]">
+                  {loading
+                    ? "Finding available rides..."
+                    : `${pagination.total} rides found`}
                 </p>
-                <p className="mt-2 text-sm leading-6 text-[#795d56]">
-                  {error}
+
+                <p className="mt-1 text-xs text-[#77736c]">
+                  Showing verified and available listings
                 </p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor="bike-sort"
+                  className="text-xs font-semibold text-[#77736c]"
+                >
+                  Sort by
+                </label>
+
+                <select
+                  id="bike-sort"
+                  value={filters.sort}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    updateFilter("sort", value);
+
+                    const params = new URLSearchParams(searchParams);
+                    if (value === "newest") {
+                      params.delete("sort");
+                    } else {
+                      params.set("sort", value);
+                    }
+                    params.set("page", "1");
+                    setSearchParams(params);
+                  }}
+                  className="h-10 border border-[#ded9cf] bg-white px-3 text-xs font-semibold text-[#202522] outline-none"
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="price_asc">Price: low to high</option>
+                  <option value="price_desc">Price: high to low</option>
+                  <option value="rating">Top rated</option>
+                </select>
+              </div>
+            </div>
+
+            {loading && (
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="animate-pulse border border-[#ded9cf] bg-white"
+                  >
+                    <div className="aspect-[4/3] bg-[#e5e0d7]" />
+                    <div className="space-y-3 p-5">
+                      <div className="h-4 w-2/3 bg-[#e5e0d7]" />
+                      <div className="h-3 w-1/2 bg-[#e5e0d7]" />
+                      <div className="h-5 w-1/3 bg-[#e5e0d7]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!loading && error && (
+              <div className="border border-[#e5c7c2] bg-[#fff8f6] p-8 text-center">
+                <p className="font-bold text-[#9d3f36]">
+                  Could not load bikes
+                </p>
+                <p className="mt-2 text-sm text-[#77736c]">{error}</p>
                 <button
-                  type="button"
-                  onClick={() => setPage((current) => current)}
-                  className="mt-4 text-xs font-bold text-[#8d4033] underline underline-offset-4"
+                  onClick={() => setSearchParams(searchParams)}
+                  className="mt-5 bg-[#202522] px-5 py-3 text-sm font-bold text-white"
                 >
                   Try again
                 </button>
               </div>
             )}
 
-            {!error && loading && (
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, index) => (
-                  <BikeCardSkeleton key={index} />
-                ))}
-              </div>
-            )}
-
             {!loading && !error && bikes.length === 0 && (
-              <div className="flex min-h-[360px] flex-col items-center justify-center border border-dashed border-[#d5cdbf] bg-[#f8f6f0] px-6 text-center">
-                <div className="flex h-16 w-16 items-center justify-center border border-[#ded8ce] bg-white text-[#a28c6e]">
-                  <Bike size={29} strokeWidth={1.3} />
-                </div>
+              <div className="border border-[#ded9cf] bg-white px-6 py-16 text-center">
+                <Bike size={35} className="mx-auto text-[#9b958b]" />
 
-                <h3 className="mt-6 font-display text-2xl font-bold text-[#202522]">
-                  No rides found.
+                <h3 className="mt-5 text-xl font-extrabold text-[#202522]">
+                  No rides found
                 </h3>
 
-                <p className="mt-2 max-w-sm text-sm leading-6 text-[#77736b]">
-                  We couldn't find bikes matching your search or filters.
-                  Try changing your filters or clearing your search.
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#77736c]">
+                  Try changing your search or removing a few filters
+                  to discover more campus rides.
                 </p>
 
                 <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="mt-6 inline-flex items-center gap-2 bg-[#202522] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#343b35]"
+                  onClick={clearFilters}
+                  className="mt-6 bg-[#f29f32] px-6 py-3 text-sm font-bold text-[#202522]"
                 >
-                  <RotateCcw size={14} />
                   Clear all filters
                 </button>
               </div>
@@ -647,94 +440,36 @@ export default function Consumer() {
                   ))}
                 </div>
 
-                {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#ded8ce] pt-6">
-                    <p className="text-xs text-[#77736b]">
-                      Page {pagination?.page || page} of {totalPages}
-                    </p>
+                {pagination.totalPages > 1 && (
+                  <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      disabled={!pagination.hasPreviousPage}
+                      onClick={() => changePage(currentPage - 1)}
+                      className="flex h-10 items-center gap-2 border border-[#d8d2c8] bg-white px-4 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ArrowLeft size={14} />
+                      Previous
+                    </button>
 
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={!pagination?.hasPreviousPage && page <= 1}
-                        onClick={() => {
-                          setPage((current) => Math.max(1, current - 1));
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
-                        className="flex h-10 w-10 items-center justify-center border border-[#d8d0c3] bg-white text-[#202522] transition hover:border-[#b17b3e] disabled:cursor-not-allowed disabled:opacity-40"
-                        aria-label="Previous page"
-                      >
-                        <ChevronLeft size={17} />
-                      </button>
+                    <span className="px-3 text-xs font-semibold text-[#77736c]">
+                      Page {pagination.page} of {pagination.totalPages}
+                    </span>
 
-                      <span className="flex h-10 min-w-10 items-center justify-center bg-[#202522] px-3 text-xs font-bold text-white">
-                        {page}
-                      </span>
-
-                      <button
-                        type="button"
-                        disabled={
-                          pagination
-                            ? !pagination.hasNextPage
-                            : page >= totalPages
-                        }
-                        onClick={() => {
-                          setPage((current) =>
-                            Math.min(totalPages, current + 1)
-                          );
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
-                        className="flex h-10 w-10 items-center justify-center border border-[#d8d0c3] bg-white text-[#202522] transition hover:border-[#b17b3e] disabled:cursor-not-allowed disabled:opacity-40"
-                        aria-label="Next page"
-                      >
-                        <ChevronRight size={17} />
-                      </button>
-                    </div>
+                    <button
+                      disabled={!pagination.hasNextPage}
+                      onClick={() => changePage(currentPage + 1)}
+                      className="flex h-10 items-center gap-2 border border-[#d8d2c8] bg-white px-4 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                      <ArrowRight size={14} />
+                    </button>
                   </div>
                 )}
               </>
             )}
-          </div>
+          </section>
         </div>
-      </section>
-
-      {/* Mobile filter drawer */}
-      {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-[70] lg:hidden">
-          <button
-            type="button"
-            aria-label="Close filters"
-            onClick={() => setMobileFiltersOpen(false)}
-            className="absolute inset-0 bg-black/50"
-          />
-
-          <div className="absolute bottom-0 right-0 top-0 w-[min(88%,390px)] overflow-y-auto bg-[#f4f0e8] p-6 shadow-2xl">
-            <div className="mb-7 flex items-center justify-between">
-              <p className="font-display text-2xl font-bold text-[#202522]">
-                Refine your search
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setMobileFiltersOpen(false)}
-                className="flex h-9 w-9 items-center justify-center border border-[#ded8ce] bg-white"
-                aria-label="Close filter panel"
-              >
-                <X size={17} />
-              </button>
-            </div>
-
-            <FilterPanel
-              filters={filters}
-              setFilters={setFilters}
-              onReset={resetFilters}
-              onApply={applyFilters}
-              mobile
-            />
-          </div>
-        </div>
-      )}
-    </main>
+      </div>
+    </div>
   );
 }

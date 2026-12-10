@@ -1,19 +1,30 @@
 
+import { useLocation } from "react-router-dom";
+
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import AppRoutes from "./routes/AppRoutes";
 
 function App() {
+  const location = useLocation();
+
+  const isAuthPage = [
+    "/login",
+    "/register"
+  ].includes(location.pathname);
+
   return (
     <div
       id="top"
-      className="min-h-screen bg-[#f4f0e8] text-[#171714]"
+      className="min-h-screen overflow-hidden bg-[#f5f3ee] text-[#171714]"
     >
       <Navbar />
 
-      <AppRoutes />
+      <main>
+        <AppRoutes />
+      </main>
 
-      <Footer />
+      {!isAuthPage && <Footer />}
     </div>
   );
 }

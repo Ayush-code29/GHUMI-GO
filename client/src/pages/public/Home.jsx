@@ -8,13 +8,13 @@ import FinalCTA from "../../components/sections/FinalCTA";
 
 export default function Home() {
   return (
-    <main>
+    <>
       <Hero />
       <TrustStrip />
       <FeaturedBikes />
       <HowItWorks />
       <Testimonials />
       <FinalCTA />
-    </main>
+    </>
   );
 }
