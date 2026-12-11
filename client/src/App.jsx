@@ -10,21 +10,25 @@ function App() {
 
   const isAuthPage = [
     "/login",
-    "/register"
+    "/register",
   ].includes(location.pathname);
+
+  const isAdminPage =
+    location.pathname === "/admin" ||
+    location.pathname.startsWith("/admin/");
+
+  const showPublicLayout = !isAdminPage;
 
   return (
     <div
       id="top"
-      className="min-h-screen overflow-hidden bg-[#f5f3ee] text-[#171714]"
+      className="min-h-screen bg-[#f5f3ee] text-[#171714]"
     >
-      <Navbar />
+      {showPublicLayout && <Navbar />}
 
-      <main>
-        <AppRoutes />
-      </main>
+      <AppRoutes />
 
-      {!isAuthPage && <Footer />}
+      {showPublicLayout && !isAuthPage && <Footer />}
     </div>
   );
 }
