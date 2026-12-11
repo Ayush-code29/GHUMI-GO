@@ -1,3 +1,4 @@
+
 import {
   Navigate,
   Route,
@@ -15,9 +16,16 @@ import StudentVerification from "../pages/auth/StudentVerification";
 
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 
+// Phase 3: Booking pages
 import BookingRequestPage from "../pages/bookings/BookingRequestPage";
 import BookingsPage from "../pages/bookings/BookingsPage";
 import BookingDetailPage from "../pages/bookings/BookingDetailPage";
+
+// Phase 4: Owner dashboard pages
+import OwnerDashboard from "../pages/owner/OwnerDashboard";
+import OwnerBikesPage from "../pages/owner/OwnerBikesPage";
+import OwnerBikeFormPage from "../pages/owner/OwnerBikeFormPage";
+
 
 function AccessMessage({
   title,
@@ -48,11 +56,13 @@ function AccessMessage({
   );
 }
 
+
 export default function AppRoutes() {
   return (
     <Routes>
 
-      {/* Public routes */}
+      {/* ================= PUBLIC ROUTES ================= */}
+
       <Route
         path="/"
         element={<Home />}
@@ -68,7 +78,9 @@ export default function AppRoutes() {
         element={<BikeDetails />}
       />
 
-      {/* Authentication */}
+
+      {/* ================= AUTHENTICATION ================= */}
+
       <Route
         path="/login"
         element={<Login />}
@@ -79,7 +91,9 @@ export default function AppRoutes() {
         element={<Register />}
       />
 
-      {/* Authenticated routes */}
+
+      {/* ================= AUTHENTICATED ROUTES ================= */}
+
       <Route element={<ProtectedRoute />}>
 
         <Route
@@ -89,12 +103,16 @@ export default function AppRoutes() {
 
       </Route>
 
-      {/* Verified student routes */}
+
+      {/* ================= VERIFIED STUDENT ROUTES ================= */}
+
       <Route
         element={
           <ProtectedRoute requireVerifiedStudent />
         }
       >
+
+        {/* Phase 3: Rental workflow */}
 
         <Route
           path="/rent/:bikeId"
@@ -113,7 +131,9 @@ export default function AppRoutes() {
 
       </Route>
 
-      {/* Owner routes */}
+
+      {/* ================= OWNER ROUTES ================= */}
+
       <Route
         element={
           <ProtectedRoute
@@ -123,14 +143,63 @@ export default function AppRoutes() {
         }
       >
 
+        {/* Owner dashboard overview */}
+
+        <Route
+          path="/owner"
+          element={
+            <Navigate
+              to="/owner/dashboard"
+              replace
+            />
+          }
+        />
+
+        <Route
+          path="/owner/dashboard"
+          element={<OwnerDashboard />}
+        />
+
+
+        {/* Owner bike management */}
+
+        <Route
+          path="/owner/bikes"
+          element={<OwnerBikesPage />}
+        />
+
+        <Route
+          path="/owner/bikes/new"
+          element={
+            <OwnerBikeFormPage mode="create" />
+          }
+        />
+
+        <Route
+          path="/owner/bikes/:bikeId/edit"
+          element={
+            <OwnerBikeFormPage mode="edit" />
+          }
+        />
+
+
+        {/* Owner rental requests and history */}
+
         <Route
           path="/owner/bookings"
           element={<BookingsPage mode="owner" />}
         />
 
+        <Route
+          path="/owner/rentals"
+          element={<BookingsPage mode="owner" />}
+        />
+
       </Route>
 
-      {/* Access states */}
+
+      {/* ================= ACCESS STATES ================= */}
+
       <Route
         path="/unauthorized"
         element={
@@ -151,16 +220,30 @@ export default function AppRoutes() {
         }
       />
 
-      {/* Existing host entry point */}
+
+      {/* ================= EXISTING HOST ENTRY ================= */}
+
       <Route
         path="/host"
-        element={<Navigate to="/login" replace />}
+        element={
+          <Navigate
+            to="/login"
+            replace
+          />
+        }
       />
 
-      {/* Fallback */}
+
+      {/* ================= FALLBACK ================= */}
+
       <Route
         path="*"
-        element={<Navigate to="/" replace />}
+        element={
+          <Navigate
+            to="/"
+            replace
+          />
+        }
       />
 
     </Routes>
