@@ -1,5 +1,9 @@
-
-import { Navigate, Route, Routes, Link } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  Routes,
+  Link,
+} from "react-router-dom";
 
 import Home from "../pages/public/Home";
 import Consumer from "../pages/public/Consumer";
@@ -11,10 +15,19 @@ import StudentVerification from "../pages/auth/StudentVerification";
 
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 
-function AccessMessage({ title, message, action = "/" }) {
+import BookingRequestPage from "../pages/bookings/BookingRequestPage";
+import BookingsPage from "../pages/bookings/BookingsPage";
+import BookingDetailPage from "../pages/bookings/BookingDetailPage";
+
+function AccessMessage({
+  title,
+  message,
+  action = "/",
+}) {
   return (
     <main className="flex min-h-[65vh] items-center justify-center bg-[#f4f0e8] px-5 py-16">
       <div className="max-w-lg border border-[#ded9cf] bg-white p-9 text-center">
+
         <h1 className="font-display text-3xl font-bold text-[#202522]">
           {title}
         </h1>
@@ -29,6 +42,7 @@ function AccessMessage({ title, message, action = "/" }) {
         >
           Continue
         </Link>
+
       </div>
     </main>
   );
@@ -37,10 +51,17 @@ function AccessMessage({ title, message, action = "/" }) {
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Public routes */}
-      <Route path="/" element={<Home />} />
 
-      <Route path="/consumer" element={<Consumer />} />
+      {/* Public routes */}
+      <Route
+        path="/"
+        element={<Home />}
+      />
+
+      <Route
+        path="/consumer"
+        element={<Consumer />}
+      />
 
       <Route
         path="/bikes/:bikeId"
@@ -48,16 +69,65 @@ export default function AppRoutes() {
       />
 
       {/* Authentication */}
-      <Route path="/login" element={<Login />} />
+      <Route
+        path="/login"
+        element={<Login />}
+      />
 
-      <Route path="/register" element={<Register />} />
+      <Route
+        path="/register"
+        element={<Register />}
+      />
 
       {/* Authenticated routes */}
       <Route element={<ProtectedRoute />}>
+
         <Route
           path="/verify-student"
           element={<StudentVerification />}
         />
+
+      </Route>
+
+      {/* Verified student routes */}
+      <Route
+        element={
+          <ProtectedRoute requireVerifiedStudent />
+        }
+      >
+
+        <Route
+          path="/rent/:bikeId"
+          element={<BookingRequestPage />}
+        />
+
+        <Route
+          path="/my-bookings"
+          element={<BookingsPage mode="renter" />}
+        />
+
+        <Route
+          path="/bookings/:bookingId"
+          element={<BookingDetailPage />}
+        />
+
+      </Route>
+
+      {/* Owner routes */}
+      <Route
+        element={
+          <ProtectedRoute
+            allowedRoles={["owner"]}
+            requireVerifiedStudent
+          />
+        }
+      >
+
+        <Route
+          path="/owner/bookings"
+          element={<BookingsPage mode="owner" />}
+        />
+
       </Route>
 
       {/* Access states */}
@@ -87,10 +157,12 @@ export default function AppRoutes() {
         element={<Navigate to="/login" replace />}
       />
 
+      {/* Fallback */}
       <Route
         path="*"
         element={<Navigate to="/" replace />}
       />
+
     </Routes>
   );
 }
