@@ -6,18 +6,15 @@ import Footer from "./components/layout/Footer";
 import AppRoutes from "./routes/AppRoutes";
 
 function App() {
-  const location = useLocation();
+  const { pathname } = useLocation();
 
-  const isAuthPage = [
-    "/login",
-    "/register",
-  ].includes(location.pathname);
+  const isAuthPage = ["/login", "/register"].includes(pathname);
 
-  const isAdminPage =
-    location.pathname === "/admin" ||
-    location.pathname.startsWith("/admin/");
+  const isAdminRoute =
+    pathname === "/admin_route" ||
+    pathname.startsWith("/admin_route/");
 
-  const showPublicLayout = !isAdminPage;
+  const showPublicLayout = !isAdminRoute;
 
   return (
     <div

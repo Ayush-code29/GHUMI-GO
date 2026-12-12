@@ -28,11 +28,16 @@ const envSchema = z.object({
     .enum(["strict", "lax", "none"])
     .default("lax"),
 
+  ADMIN_PANEL_PASSWORD: z.string().min(
+    8,
+    "ADMIN_PANEL_PASSWORD must contain at least 8 characters"
+  ),
+
   CLOUDINARY_CLOUD_NAME: z.string().min(1),
   CLOUDINARY_API_KEY: z.string().min(1),
   CLOUDINARY_API_SECRET: z.string().min(1),
 
-  LOG_LEVEL: z.string().default("info")
+  LOG_LEVEL: z.string().default("info"),
 });
 
 const result = envSchema.safeParse(process.env);

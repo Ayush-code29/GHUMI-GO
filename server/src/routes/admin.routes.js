@@ -1,18 +1,27 @@
+
 import { Router } from "express";
 
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { requireRole } from "../middlewares/role.middleware.js";
+import requireAdminGate from "../middlewares/adminGate.middleware.js";
 
 import * as c from "../controllers/admin.controller.js";
 
 const router = Router();
 
-router.use(authenticate, requireRole("admin"));
+// Every admin API requires all three:
+// 1. Admin password gate cookie
+// 2. Valid Google-authenticated JWT
+// 3. Database role = admin
+router.use(
+  requireAdminGate,
+  authenticate,
+  requireRole("admin")
+);
 
 router.get("/dashboard", c.dashboard);
 
 router.get("/users", c.listUsers);
-
 router.get("/owners", c.listOwners);
 
 router.patch(
@@ -78,11 +87,9 @@ router.patch(
 );
 
 router.get("/analytics/earnings", c.analytics);
-
 router.get("/analytics/owners", c.analytics);
 
 router.get("/disputes", c.listDisputes);
-
 router.get("/reports", c.listReports);
 
 router.patch(

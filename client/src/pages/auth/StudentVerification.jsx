@@ -1,11 +1,21 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Clock3, ShieldCheck } from "lucide-react";
+import {
+  Link,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock3,
+  ShieldCheck,
+} from "lucide-react";
 
 import {
   getStudentVerificationStatus,
-  submitStudentVerification
+  submitStudentVerification,
 } from "../../services/api";
 
 import { useAuth } from "../../context/AuthContext";
@@ -13,21 +23,34 @@ import { useAuth } from "../../context/AuthContext";
 const initialForm = {
   fullName: "",
   dateOfBirth: "",
-  documentType: "student_id"
+  documentType: "student_id",
 };
 
 export default function StudentVerification() {
   const { user, updateUser } = useAuth();
-  const navigate = useNavigate();
 
-  const [form, setForm] = useState(initialForm);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [form, setForm] = useState({
+    ...initialForm,
+    fullName: user?.name || "",
+  });
+
   const [document, setDocument] = useState(null);
   const [status, setStatus] = useState(null);
+
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Preserve the page from which the user started verification.
+  const returnPath =
+    location.state?.from?.pathname || "/consumer";
+
+  // Load current student verification status.
   const loadStatus = useCallback(async () => {
     try {
       const result = await getStudentVerificationStatus();
@@ -36,13 +59,13 @@ export default function StudentVerification() {
 
       if (result.status === "verified") {
         updateUser({
-          studentVerificationStatus: "verified"
+          studentVerificationStatus: "verified",
         });
       }
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to load verification status."
+          "Unable to load verification status."
       );
     } finally {
       setLoading(false);
@@ -53,15 +76,25 @@ export default function StudentVerification() {
     loadStatus();
   }, [loadStatus]);
 
+  // Handle input changes.
   const handleChange = (event) => {
     const { name, value } = event.target;
 
     setForm((previous) => ({
       ...previous,
-      [name]: value
+      [name]: value,
     }));
   };
 
+  // Handle document selection.
+  const handleDocumentChange = (event) => {
+    const selectedFile = event.target.files?.[0] || null;
+
+    setDocument(selectedFile);
+    setError("");
+  };
+
+  // Submit student verification.
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -69,31 +102,59 @@ export default function StudentVerification() {
     setSuccess("");
 
     if (!document) {
-      setError("Please upload your student identity document.");
+      setError(
+        "Please upload your student identity document."
+      );
       return;
     }
 
     if (document.size > 5 * 1024 * 1024) {
-      setError("Document size must be less than 5 MB.");
+      setError(
+        "Document size must be less than 5 MB."
+      );
       return;
     }
 
     const allowedTypes = [
       "image/jpeg",
       "image/png",
-      "image/webp"
+      "image/webp",
     ];
 
     if (!allowedTypes.includes(document.type)) {
-      setError("Only JPG, PNG and WEBP images are supported.");
+      setError(
+        "Only JPG, PNG and WEBP images are supported."
+      );
+      return;
+    }
+
+    if (!form.fullName.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+
+    if (!form.dateOfBirth) {
+      setError("Please select your date of birth.");
       return;
     }
 
     const formData = new FormData();
 
-    formData.append("fullName", form.fullName.trim());
-    formData.append("dateOfBirth", form.dateOfBirth);
-    formData.append("documentType", form.documentType);
+    formData.append(
+      "fullName",
+      form.fullName.trim()
+    );
+
+    formData.append(
+      "dateOfBirth",
+      form.dateOfBirth
+    );
+
+    formData.append(
+      "documentType",
+      form.documentType
+    );
+
     formData.append("document", document);
 
     setSubmitting(true);
@@ -102,10 +163,12 @@ export default function StudentVerification() {
       await submitStudentVerification(formData);
 
       updateUser({
-        studentVerificationStatus: "pending"
+        studentVerificationStatus: "pending",
       });
 
-      setSuccess("Your verification request has been submitted.");
+      setSuccess(
+        "Your verification request has been submitted."
+      );
 
       setDocument(null);
 
@@ -113,13 +176,14 @@ export default function StudentVerification() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to submit your verification. Please try again."
+          "Unable to submit your verification. Please try again."
       );
     } finally {
       setSubmitting(false);
     }
   };
 
+  // Loading state.
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center bg-[#f4f0e8]">
@@ -128,6 +192,7 @@ export default function StudentVerification() {
     );
   }
 
+  // Verified state.
   if (status?.status === "verified") {
     return (
       <main className="min-h-[75vh] bg-[#f4f0e8] px-5 py-20">
@@ -137,20 +202,32 @@ export default function StudentVerification() {
             className="mx-auto text-[#287a50]"
           />
 
-          <h1 className="mt-6 font-display text-3xl font-bold text-[#202522]">
+          <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#94724a]">
+            Student verification
+          </p>
+
+          <h1 className="mt-3 font-display text-3xl font-bold text-[#202522]">
             You're verified.
           </h1>
 
           <p className="mt-3 text-sm leading-7 text-[#77736c]">
-            Your student identity has been approved. You can now
-            access student-only features on Ghumi-Go.
+            Your student identity has been approved.
+            You can now access student-only features
+            on Ghumi-Go.
           </p>
 
           <button
-            onClick={() => navigate("/consumer")}
+            type="button"
+            onClick={() => {
+              navigate(returnPath, {
+                replace: true,
+              });
+            }}
             className="mt-8 bg-[#f29f32] px-7 py-3 text-sm font-bold text-[#202522] transition hover:bg-[#ffad42]"
           >
-            Explore bikes
+            {returnPath === "/host"
+              ? "Continue to owner application"
+              : "Explore bikes"}
           </button>
         </div>
       </main>
@@ -159,20 +236,23 @@ export default function StudentVerification() {
 
   const isPending = [
     "pending",
-    "under_review"
+    "under_review",
   ].includes(status?.status);
 
   return (
     <main className="min-h-[75vh] bg-[#f4f0e8] px-5 py-16 sm:px-8">
       <div className="mx-auto max-w-3xl">
+
+        {/* Back navigation */}
         <Link
           to="/"
-          className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#77736c] hover:text-[#202522]"
+          className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#77736c] transition hover:text-[#202522]"
         >
           <ArrowLeft size={16} />
           Back to home
         </Link>
 
+        {/* Page heading */}
         <div className="mb-9">
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#a16b25]">
             Student verification
@@ -183,22 +263,27 @@ export default function StudentVerification() {
           </h1>
 
           <p className="mt-4 max-w-xl text-sm leading-7 text-[#77736c]">
-            We verify student identities to keep Ghumi-Go a
-            trusted campus-only community.
+            We verify student identities to keep
+            Ghumi-Go a trusted campus-only community.
           </p>
         </div>
 
+        {/* Pending verification */}
         {isPending ? (
           <section className="border border-[#ded9cf] bg-white p-7 sm:p-10">
-            <Clock3 size={38} className="text-[#b7791f]" />
+            <Clock3
+              size={38}
+              className="text-[#b7791f]"
+            />
 
             <h2 className="mt-5 font-display text-2xl font-bold text-[#202522]">
               Verification under review
             </h2>
 
             <p className="mt-3 text-sm leading-7 text-[#77736c]">
-              Your document has been submitted. Our team will
-              review it before enabling student-only features.
+              Your document has been submitted.
+              Our team will review it before enabling
+              student-only features.
             </p>
 
             <p className="mt-5 text-xs text-[#77736c]">
@@ -207,12 +292,19 @@ export default function StudentVerification() {
                 {status.status.replace("_", " ")}
               </span>
             </p>
+
+            {error && (
+              <p className="mt-5 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {error}
+              </p>
+            )}
           </section>
         ) : (
           <form
             onSubmit={handleSubmit}
             className="border border-[#ded9cf] bg-white p-6 sm:p-10"
           >
+            {/* Security information */}
             <div className="mb-8 flex items-start gap-3 border-b border-[#e9e4da] pb-6">
               <ShieldCheck
                 size={22}
@@ -225,13 +317,15 @@ export default function StudentVerification() {
                 </h2>
 
                 <p className="mt-1 text-xs leading-6 text-[#77736c]">
-                  Verification documents are uploaded privately
-                  for administrative review.
+                  Verification documents are uploaded
+                  privately for administrative review.
                 </p>
               </div>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
+
+              {/* Full name */}
               <label className="block sm:col-span-2">
                 <span className="mb-2 block text-xs font-bold text-[#202522]">
                   Full name as on document
@@ -249,6 +343,7 @@ export default function StudentVerification() {
                 />
               </label>
 
+              {/* Date of birth */}
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-[#202522]">
                   Date of birth
@@ -265,6 +360,7 @@ export default function StudentVerification() {
                 />
               </label>
 
+              {/* Document type */}
               <label className="block">
                 <span className="mb-2 block text-xs font-bold text-[#202522]">
                   Identity document
@@ -279,15 +375,18 @@ export default function StudentVerification() {
                   <option value="student_id">
                     College student ID
                   </option>
+
                   <option value="masked_aadhaar">
                     Masked Aadhaar
                   </option>
+
                   <option value="government_id">
                     Government ID
                   </option>
                 </select>
               </label>
 
+              {/* Document upload */}
               <label className="block sm:col-span-2">
                 <span className="mb-2 block text-xs font-bold text-[#202522]">
                   Upload document
@@ -296,9 +395,7 @@ export default function StudentVerification() {
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(event) =>
-                    setDocument(event.target.files?.[0] || null)
-                  }
+                  onChange={handleDocumentChange}
                   required
                   className="w-full border border-dashed border-[#c9c2b6] bg-[#faf9f6] p-4 text-sm file:mr-4 file:border-0 file:bg-[#202522] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white"
                 />
@@ -315,18 +412,27 @@ export default function StudentVerification() {
               </label>
             </div>
 
+            {/* Error message */}
             {error && (
-              <p className="mt-6 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <p
+                role="alert"
+                className="mt-6 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
                 {error}
               </p>
             )}
 
+            {/* Success message */}
             {success && (
-              <p className="mt-6 border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+              <p
+                role="status"
+                className="mt-6 border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+              >
                 {success}
               </p>
             )}
 
+            {/* Submit */}
             <button
               type="submit"
               disabled={submitting}
@@ -340,8 +446,8 @@ export default function StudentVerification() {
         )}
 
         <p className="mt-5 text-xs leading-6 text-[#89847b]">
-          Only submit documents that belong to you. Never upload
-          someone else's identity document.
+          Only submit documents that belong to you.
+          Never upload someone else's identity document.
         </p>
       </div>
     </main>

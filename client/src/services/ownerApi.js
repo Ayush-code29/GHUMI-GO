@@ -1,48 +1,72 @@
+
 import api from "./api";
 
-const unwrap = (response) => response.data?.data ?? response.data;
+const unwrap = (response) =>
+  response.data?.data ?? response.data;
+
+export const getOwnerApplicationStatus = async () => {
+  return unwrap(await api.get("/owner/status"));
+};
+
+export const submitOwnerApplication = async (formData) => {
+  return unwrap(
+    await api.post("/owner/apply", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    })
+  );
+};
 
 export const getOwnerDashboard = async () => {
-  const response = await api.get("/dashboard/owner");
-  return unwrap(response);
+  return unwrap(await api.get("/dashboard/owner"));
 };
 
 export const getOwnerBikeListings = async () => {
-  const response = await api.get("/bikes/owner/my-listings");
-  return unwrap(response);
+  return unwrap(await api.get("/bikes/owner/my-listings"));
 };
 
 export const getOwnerBike = async (bikeId) => {
-  const response = await api.get(`/bikes/owner/my-listings/${bikeId}`);
-  return unwrap(response);
+  return unwrap(
+    await api.get(`/bikes/owner/my-listings/${bikeId}`)
+  );
 };
 
 export const createOwnerBike = async (formData) => {
-  const response = await api.post("/bikes", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
-  return unwrap(response);
+  return unwrap(
+    await api.post("/bikes", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    })
+  );
 };
 
 export const updateOwnerBike = async (bikeId, payload) => {
-  const response = await api.patch(
-    `/bikes/owner/my-listings/${bikeId}`,
-    payload
+  return unwrap(
+    await api.patch(
+      `/bikes/owner/my-listings/${bikeId}`,
+      payload
+    )
   );
-  return unwrap(response);
 };
 
-export const updateOwnerBikeAvailability = async (bikeId, isAvailable) => {
-  const response = await api.patch(
-    `/bikes/owner/my-listings/${bikeId}/availability`,
-    { isAvailable }
+export const updateOwnerBikeAvailability = async (
+  bikeId,
+  isAvailable
+) => {
+  return unwrap(
+    await api.patch(
+      `/bikes/owner/my-listings/${bikeId}/availability`,
+      { isAvailable }
+    )
   );
-  return unwrap(response);
 };
 
 export const deleteOwnerBike = async (bikeId) => {
-  const response = await api.delete(`/bikes/owner/my-listings/${bikeId}`);
-  return unwrap(response);
+  return unwrap(
+    await api.delete(`/bikes/owner/my-listings/${bikeId}`)
+  );
 };
 
 export const getOwnerApiError = (error) =>

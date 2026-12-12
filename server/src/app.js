@@ -13,7 +13,7 @@ import verificationRoutes from "./routes/verification.routes.js";
 import ownerRoutes from "./routes/owner.routes.js";
 import bikeRoutes from "./routes/bike.routes.js";
 import bikePublicRoutes from "./routes/bike.public.routes.js";
-
+import adminGateRoutes from "./routes/adminGate.routes.js";
 // Module 5 routes
 import bookingRoutes from "./routes/booking.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
@@ -156,6 +156,7 @@ app.use("/api/v1/disputes", disputeRoutes);
 app.use("/api/v1/reports", reportRoutes);
 
 app.use("/api/v1/messages", messageRoutes);
+app.use("/api/v1/admin-gate", adminGateRoutes);
 
 app.use("/api/v1/admin", adminRoutes);
 

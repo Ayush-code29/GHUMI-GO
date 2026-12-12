@@ -1,42 +1,37 @@
 
 import { Navigate, Route, Routes, Link } from "react-router-dom";
 
-// Public pages
 import Home from "../pages/public/Home";
 import Consumer from "../pages/public/Consumer";
 import BikeDetails from "../pages/public/BikeDetails";
 
-// Authentication pages
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 import StudentVerification from "../pages/auth/StudentVerification";
 
-// Authentication protection
 import ProtectedRoute from "../components/auth/ProtectedRoute";
 
-// Phase 3: Booking pages
 import BookingRequestPage from "../pages/bookings/BookingRequestPage";
 import BookingsPage from "../pages/bookings/BookingsPage";
 import BookingDetailPage from "../pages/bookings/BookingDetailPage";
 
-// Phase 4: Owner dashboard
 import OwnerDashboard from "../pages/owner/OwnerDashboard";
 import OwnerBikesPage from "../pages/owner/OwnerBikesPage";
 import OwnerBikeFormPage from "../pages/owner/OwnerBikeFormPage";
+import OwnerOnboardingPage from "../pages/owner/OwnerOnboardingPage";
 
-// Phase 5: Renter dashboard
 import RenterDashboard from "../pages/renter/RenterDashboard";
 
-// Phase 6: Admin dashboard
+import AdminGatePage from "../pages/admin/AdminGatePage";
+import AdminGateGuard from "../components/admin/AdminGateGuard";
 import AdminShell from "../components/admin/AdminShell";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminManagementPage from "../pages/admin/AdminManagementPage";
 
-
 function AccessMessage({
   title,
   message,
-  action = "/"
+  action = "/",
 }) {
   return (
     <main className="flex min-h-[65vh] items-center justify-center bg-[#f4f0e8] px-5 py-16">
@@ -60,58 +55,37 @@ function AccessMessage({
   );
 }
 
-
 export default function AppRoutes() {
   return (
     <Routes>
-
-      {/* =========================================
-          PUBLIC ROUTES
-      ========================================= */}
-
+      {/* Public routes */}
       <Route path="/" element={<Home />} />
-
       <Route path="/consumer" element={<Consumer />} />
+      <Route path="/bikes/:bikeId" element={<BikeDetails />} />
 
-      <Route
-        path="/bikes/:bikeId"
-        element={<BikeDetails />}
-      />
-
-
-      {/* =========================================
-          AUTHENTICATION ROUTES
-      ========================================= */}
-
+      {/* Authentication */}
       <Route path="/login" element={<Login />} />
-
       <Route path="/register" element={<Register />} />
 
-
-      {/* =========================================
-          AUTHENTICATED ROUTES
-      ========================================= */}
-
+      {/* Any authenticated user */}
       <Route element={<ProtectedRoute />}>
         <Route
           path="/verify-student"
           element={<StudentVerification />}
         />
+
+        <Route
+          path="/host"
+          element={<OwnerOnboardingPage />}
+        />
       </Route>
 
-
-      {/* =========================================
-          VERIFIED STUDENT ROUTES
-      ========================================= */}
-
+      {/* Verified students */}
       <Route
         element={
           <ProtectedRoute requireVerifiedStudent />
         }
       >
-
-        {/* Phase 3: Renter booking workflow */}
-
         <Route
           path="/rent/:bikeId"
           element={<BookingRequestPage />}
@@ -127,21 +101,13 @@ export default function AppRoutes() {
           element={<BookingDetailPage />}
         />
 
-
-        {/* Phase 5: Renter dashboard */}
-
         <Route
           path="/dashboard"
           element={<RenterDashboard />}
         />
-
       </Route>
 
-
-      {/* =========================================
-          PHASE 4: OWNER ROUTES
-      ========================================= */}
-
+      {/* Approved owners */}
       <Route
         element={
           <ProtectedRoute
@@ -150,7 +116,6 @@ export default function AppRoutes() {
           />
         }
       >
-
         <Route
           path="/owner"
           element={
@@ -165,8 +130,6 @@ export default function AppRoutes() {
           path="/owner/dashboard"
           element={<OwnerDashboard />}
         />
-
-        {/* Owner bike management */}
 
         <Route
           path="/owner/bikes"
@@ -187,8 +150,6 @@ export default function AppRoutes() {
           }
         />
 
-        {/* Owner bookings and rentals */}
-
         <Route
           path="/owner/bookings"
           element={<BookingsPage mode="owner" />}
@@ -198,142 +159,87 @@ export default function AppRoutes() {
           path="/owner/rentals"
           element={<BookingsPage mode="owner" />}
         />
-
       </Route>
 
-
-      {/* =========================================
-          PHASE 6: ADMIN ROUTES
-      ========================================= */}
-
+      {/* Admin password entry */}
       <Route
-        element={
-          <ProtectedRoute
-            allowedRoles={["admin"]}
-          />
-        }
-      >
+        path="/admin_route"
+        element={<AdminGatePage />}
+      />
 
-        {/* Admin root redirect */}
-
+      {/* Admin routes: password cookie + Google admin role */}
+      <Route element={<AdminGateGuard />}>
         <Route
-          path="/admin"
           element={
-            <Navigate
-              to="/admin/dashboard"
-              replace
-            />
+            <ProtectedRoute allowedRoles={["admin"]} />
           }
-        />
+        >
+          <Route element={<AdminShell />}>
+            <Route
+              path="/admin_route/dashboard"
+              element={<AdminDashboard />}
+            />
 
-        {/* Admin layout with sidebar and header */}
+            <Route
+              path="/admin_route/verifications"
+              element={
+                <AdminManagementPage section="verifications" />
+              }
+            />
 
-        <Route element={<AdminShell />}>
+            <Route
+              path="/admin_route/bikes"
+              element={
+                <AdminManagementPage section="bikes" />
+              }
+            />
 
-          {/* Admin overview */}
+            <Route
+              path="/admin_route/users"
+              element={
+                <AdminManagementPage section="users" />
+              }
+            />
 
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboard />}
-          />
+            <Route
+              path="/admin_route/owners"
+              element={
+                <AdminManagementPage section="owners" />
+              }
+            />
 
-          {/* Student and owner verification */}
+            <Route
+              path="/admin_route/rentals"
+              element={
+                <AdminManagementPage section="rentals" />
+              }
+            />
 
-          <Route
-            path="/admin/verifications"
-            element={
-              <AdminManagementPage
-                section="verifications"
-              />
-            }
-          />
+            <Route
+              path="/admin_route/reports"
+              element={
+                <AdminManagementPage section="reports" />
+              }
+            />
 
-          {/* Bike approvals */}
+            <Route
+              path="/admin_route/disputes"
+              element={
+                <AdminManagementPage section="disputes" />
+              }
+            />
 
-          <Route
-            path="/admin/bikes"
-            element={
-              <AdminManagementPage
-                section="bikes"
-              />
-            }
-          />
-
-          {/* User management */}
-
-          <Route
-            path="/admin/users"
-            element={
-              <AdminManagementPage
-                section="users"
-              />
-            }
-          />
-
-          {/* Owner management */}
-
-          <Route
-            path="/admin/owners"
-            element={
-              <AdminManagementPage
-                section="owners"
-              />
-            }
-          />
-
-          {/* All platform rentals */}
-
-          <Route
-            path="/admin/rentals"
-            element={
-              <AdminManagementPage
-                section="rentals"
-              />
-            }
-          />
-
-          {/* Reports */}
-
-          <Route
-            path="/admin/reports"
-            element={
-              <AdminManagementPage
-                section="reports"
-              />
-            }
-          />
-
-          {/* Disputes */}
-
-          <Route
-            path="/admin/disputes"
-            element={
-              <AdminManagementPage
-                section="disputes"
-              />
-            }
-          />
-
-          {/* Admin audit history */}
-
-          <Route
-            path="/admin/audit-logs"
-            element={
-              <AdminManagementPage
-                section="audit-logs"
-              />
-            }
-          />
-
+            <Route
+              path="/admin_route/audit-logs"
+              element={
+                <AdminManagementPage section="audit-logs" />
+              }
+            />
+          </Route>
         </Route>
-
       </Route>
 
-
-      {/* =========================================
-          ACCESS CONTROL PAGES
-      ========================================= */}
-
+      {/* Access states */}
       <Route
         path="/unauthorized"
         element={
@@ -354,36 +260,11 @@ export default function AppRoutes() {
         }
       />
 
-
-      {/* =========================================
-          HOST ENTRY
-      ========================================= */}
-
-      <Route
-        path="/host"
-        element={
-          <Navigate
-            to="/login"
-            replace
-          />
-        }
-      />
-
-
-      {/* =========================================
-          FALLBACK ROUTE
-      ========================================= */}
-
+      {/* Fallback */}
       <Route
         path="*"
-        element={
-          <Navigate
-            to="/"
-            replace
-          />
-        }
+        element={<Navigate to="/" replace />}
       />
-
     </Routes>
   );
 }
