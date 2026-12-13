@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import { BOOKING_STATUS } from "../utils/constants.js";
 
@@ -213,7 +214,9 @@ bookingSchema.index({
   endDate: 1
 });
 
-bookingSchema.pre("validate", function (next) {
+// Mongoose validation middleware.
+// Do not use next() here.
+bookingSchema.pre("validate", function () {
   if (
     this.startDate &&
     this.endDate &&
@@ -224,8 +227,6 @@ bookingSchema.pre("validate", function (next) {
       "End date must be after start date"
     );
   }
-
-  next();
 });
 
 export default mongoose.models.Booking ||

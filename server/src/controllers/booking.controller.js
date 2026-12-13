@@ -1,3 +1,4 @@
+
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 
@@ -27,16 +28,22 @@ const send = (
     );
 
 export const createBooking = asyncHandler(
-  async (req, res) =>
-    send(
+  async (req, res) => {
+    const booking = await service.createRentalRequest(
+      req.user,
+      req.validated.body
+    );
+
+    // Include owner contact details for the WhatsApp handoff.
+    await booking.populate("owner", "name phone");
+
+    return send(
       res,
       201,
       "Rental request created",
-      await service.createRentalRequest(
-        req.user,
-        req.validated.body
-      )
-    )
+      booking
+    );
+  }
 );
 
 export const myBookings = asyncHandler(

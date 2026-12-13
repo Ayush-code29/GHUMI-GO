@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -15,6 +16,37 @@ import {
 import { useAuth } from "../../context/AuthContext";
 
 import BookingRequestForm from "../../components/bookings/BookingRequestForm";
+
+const formatDate = (date) => {
+  if (!date) return "";
+
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const getWhatsAppNumber = (phone) => {
+  let number = String(phone || "").replace(/\D/g, "");
+
+  if (number.startsWith("0") && number.length === 11) {
+    number = number.slice(1);
+  }
+
+  // Add India's country code when the stored number is a
+  // regular 10-digit Indian mobile number.
+  if (number.length === 10) {
+    number = `91${number}`;
+  }
+
+  // Avoid opening WhatsApp with an invalid/short number.
+  if (number.length < 10 || number.length > 15) {
+    return "";
+  }
+
+  return number;
+};
 
 export default function BookingRequestPage() {
   const { bikeId } = useParams();
@@ -117,6 +149,58 @@ export default function BookingRequestPage() {
     );
   }
 
+  const handleBookingCreated = (result) => {
+    const booking = result?.booking || result;
+
+    const bookingId = booking?._id;
+
+    if (!bookingId) {
+      navigate("/my-bookings", {
+        replace: true,
+      });
+      return;
+    }
+
+    const owner = booking.owner;
+
+    const ownerPhone = getWhatsAppNumber(owner?.phone);
+
+    // Keep the successful booking accessible even if the
+    // owner has not added a usable phone number.
+    if (!ownerPhone) {
+      navigate(`/bookings/${bookingId}`, {
+        replace: true,
+        state: {
+          created: true,
+          whatsappUnavailable: true,
+        },
+      });
+      return;
+    }
+
+    const message = [
+      `Hello ${owner?.name || "Owner"},`,
+      "",
+      "I have submitted a rental request on Ghumi-Go.",
+      "",
+      `Booking Number: ${booking.bookingNumber || bookingId}`,
+      `Bike: ${bike.brand || ""} ${bike.model || ""}`.trim(),
+      `Pickup Date: ${formatDate(booking.startDate)}`,
+      `Return Date: ${formatDate(booking.endDate)}`,
+      `Pickup Location: ${booking.pickupLocation || ""}`,
+      "",
+      "Please review my booking request.",
+      "",
+      `Renter: ${user?.name || "Ghumi-Go student"}`,
+      "Thank you!",
+    ].join("\n");
+
+    const whatsappUrl =
+      `https://wa.me/${ownerPhone}?text=${encodeURIComponent(message)}`;
+
+    window.location.assign(whatsappUrl);
+  };
+
   return (
     <main className="min-h-[70vh] bg-[#f4f0e8] px-5 pb-20 pt-28 sm:px-8">
       <div className="mx-auto max-w-3xl">
@@ -180,21 +264,7 @@ export default function BookingRequestPage() {
       <BookingRequestForm
         bike={bike}
         onClose={() => navigate(`/bikes/${bikeId}`)}
-        onCreated={(result) => {
-          const bookingId =
-            result?._id || result?.booking?._id;
-
-          if (bookingId) {
-            navigate(`/bookings/${bookingId}`, {
-              replace: true,
-              state: { created: true },
-            });
-          } else {
-            navigate("/my-bookings", {
-              replace: true,
-            });
-          }
-        }}
+        onCreated={handleBookingCreated}
       />
 
     </main>
