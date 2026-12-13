@@ -1,3 +1,4 @@
+
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
@@ -229,6 +230,10 @@ export const setUserStatus = asyncHandler(
   }
 );
 
+// ==========================================
+// BIKE LISTING MANAGEMENT
+// ==========================================
+
 export const listBikes = asyncHandler(
   async (req, res) => {
     const { page, limit, skip } = getPagination(req.query);
@@ -261,32 +266,35 @@ export const listBikes = asyncHandler(
   }
 );
 
+// Approve a bike only after its RC verification
+// has been completed successfully.
 export const approveBike = asyncHandler(
   async (req, res) => {
     const bike = await Bike.findOneAndUpdate(
       {
         _id: req.params.bikeId,
-        verificationStatus: {
-          $in: ["pending", "under_review"]
-        }
+        status: "pending_approval",
+        verificationStatus: "verified"
       },
       {
         $set: {
-          verificationStatus: "verified",
           status: "available",
           approvedAt: new Date(),
           approvedBy: req.user.id,
           rejectionReason: null
         }
       },
-      { new: true }
+      {
+        new: true,
+        runValidators: true
+      }
     );
 
     if (!bike) {
       throw new ApiError(
-        404,
-        "Pending bike not found",
-        "BIKE_NOT_FOUND"
+        409,
+        "Bike must have verified RC documents and a pending listing before approval.",
+        "BIKE_NOT_READY_FOR_APPROVAL"
       );
     }
 
@@ -300,31 +308,51 @@ export const approveBike = asyncHandler(
     res.status(200).json(
       new ApiResponse(
         200,
-        "Bike approved",
+        "Bike listing approved successfully",
         bike
       )
     );
   }
 );
 
+// Reject a bike listing without changing
+// its already completed RC verification result.
 export const rejectBike = asyncHandler(
   async (req, res) => {
-    const bike = await Bike.findByIdAndUpdate(
-      req.params.bikeId,
+    const reason = String(
+      req.body?.reason || ""
+    ).trim();
+
+    if (!reason) {
+      throw new ApiError(
+        400,
+        "Please provide a rejection reason",
+        "REJECTION_REASON_REQUIRED"
+      );
+    }
+
+    const bike = await Bike.findOneAndUpdate(
+      {
+        _id: req.params.bikeId,
+        status: "pending_approval",
+        verificationStatus: "verified"
+      },
       {
         $set: {
-          verificationStatus: "rejected",
           status: "rejected",
-          rejectionReason: req.body.reason
+          rejectionReason: reason
         }
       },
-      { new: true }
+      {
+        new: true,
+        runValidators: true
+      }
     );
 
     if (!bike) {
       throw new ApiError(
-        404,
-        "Bike not found",
+        409,
+        "Pending verified bike listing not found or already reviewed",
         "BIKE_NOT_FOUND"
       );
     }
@@ -334,13 +362,13 @@ export const rejectBike = asyncHandler(
       "bike_rejected",
       "bike",
       bike._id,
-      { reason: req.body.reason }
+      { reason }
     );
 
     res.status(200).json(
       new ApiResponse(
         200,
-        "Bike rejected",
+        "Bike listing rejected",
         bike
       )
     );
@@ -499,16 +527,23 @@ export const reviewVerification = asyncHandler(
       verification.bike
     ) {
       await Bike.updateOne(
-        { _id: verification.bike },
+        {
+          _id: verification.bike,
+          status: "pending_approval"
+        },
         {
           $set: {
             verificationStatus: approved
               ? "verified"
               : "rejected",
 
-            status: approved
-              ? "pending_approval"
-              : "rejected"
+            ...(approved
+              ? {}
+              : {
+                  status: "rejected",
+                  rejectionReason:
+                    req.body.reason || "RC verification rejected"
+                })
           }
         }
       );
