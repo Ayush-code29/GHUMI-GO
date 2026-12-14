@@ -27,6 +27,7 @@ import AdminGateGuard from "../components/admin/AdminGateGuard";
 import AdminShell from "../components/admin/AdminShell";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminManagementPage from "../pages/admin/AdminManagementPage";
+import BikeApprovalPage from "../pages/admin/BikeApprovalPage";
 
 function AccessMessage({
   title,
@@ -189,9 +190,7 @@ export default function AppRoutes() {
 
             <Route
               path="/admin_route/bikes"
-              element={
-                <AdminManagementPage section="bikes" />
-              }
+              element={<BikeApprovalPage />}
             />
 
             <Route

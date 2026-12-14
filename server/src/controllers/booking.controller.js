@@ -1,8 +1,11 @@
 
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
+import ApiError from "../utils/ApiError.js";
 
 import * as service from "../services/booking.service.js";
+
+import OwnerProfile from "../models/OwnerProfile.js";
 
 import {
   getPagination,
@@ -27,6 +30,7 @@ const send = (
       )
     );
 
+// Create rental request
 export const createBooking = asyncHandler(
   async (req, res) => {
     const booking = await service.createRentalRequest(
@@ -34,8 +38,37 @@ export const createBooking = asyncHandler(
       req.validated.body
     );
 
-    // Include owner contact details for the WhatsApp handoff.
+    // Populate owner details from User collection.
     await booking.populate("owner", "name phone");
+
+    if (!booking.owner) {
+      throw new ApiError(
+        404,
+        "Bike owner information could not be found",
+        "OWNER_NOT_FOUND"
+      );
+    }
+
+    // IMPORTANT:
+    // During owner onboarding, phone is saved inside
+    // OwnerProfile, not necessarily inside User.
+    const ownerProfile = await OwnerProfile.findOne({
+      user: booking.owner._id,
+      status: "verified"
+    })
+      .select("phone")
+      .lean();
+
+    // Prefer verified OwnerProfile phone.
+    // Fall back to User.phone if available.
+    const ownerPhone =
+      ownerProfile?.phone ||
+      booking.owner.phone ||
+      "";
+
+    // Attach the correct contact number to the populated
+    // owner object returned to the frontend.
+    booking.owner.phone = ownerPhone;
 
     return send(
       res,
@@ -46,6 +79,7 @@ export const createBooking = asyncHandler(
   }
 );
 
+// Get current user's bookings
 export const myBookings = asyncHandler(
   async (req, res) => {
     const { page, limit } = getPagination(req.query);
@@ -67,6 +101,7 @@ export const myBookings = asyncHandler(
   }
 );
 
+// Get incoming owner bookings
 export const ownerBookings = asyncHandler(
   async (req, res) => {
     const { page, limit } = getPagination(req.query);
@@ -87,6 +122,7 @@ export const ownerBookings = asyncHandler(
   }
 );
 
+// Get single booking
 export const getBooking = asyncHandler(
   async (req, res) =>
     send(
@@ -100,6 +136,7 @@ export const getBooking = asyncHandler(
     )
 );
 
+// Accept booking
 export const accept = asyncHandler(
   async (req, res) =>
     send(
@@ -114,6 +151,7 @@ export const accept = asyncHandler(
     )
 );
 
+// Reject booking
 export const reject = asyncHandler(
   async (req, res) =>
     send(
@@ -128,6 +166,7 @@ export const reject = asyncHandler(
     )
 );
 
+// Cancel booking
 export const cancel = asyncHandler(
   async (req, res) =>
     send(
@@ -142,6 +181,7 @@ export const cancel = asyncHandler(
     )
 );
 
+// Start rental
 export const start = asyncHandler(
   async (req, res) =>
     send(
@@ -155,6 +195,7 @@ export const start = asyncHandler(
     )
 );
 
+// Request bike return
 export const requestReturn = asyncHandler(
   async (req, res) =>
     send(
@@ -168,6 +209,7 @@ export const requestReturn = asyncHandler(
     )
 );
 
+// Complete rental
 export const complete = asyncHandler(
   async (req, res) =>
     send(
@@ -181,6 +223,7 @@ export const complete = asyncHandler(
     )
 );
 
+// Record offline payment
 export const payment = asyncHandler(
   async (req, res) =>
     send(
@@ -195,6 +238,7 @@ export const payment = asyncHandler(
     )
 );
 
+// Create handover inspection
 export const handoverInspection = asyncHandler(
   async (req, res) =>
     send(
@@ -210,6 +254,7 @@ export const handoverInspection = asyncHandler(
     )
 );
 
+// Create return inspection
 export const returnInspection = asyncHandler(
   async (req, res) =>
     send(
@@ -225,6 +270,7 @@ export const returnInspection = asyncHandler(
     )
 );
 
+// Get booking inspections
 export const inspections = asyncHandler(
   async (req, res) =>
     send(
@@ -238,6 +284,7 @@ export const inspections = asyncHandler(
     )
 );
 
+// Confirm inspection
 export const confirmInspection = asyncHandler(
   async (req, res) =>
     send(
