@@ -22,12 +22,9 @@ import OwnerOnboardingPage from "../pages/owner/OwnerOnboardingPage";
 
 import RenterDashboard from "../pages/renter/RenterDashboard";
 
-import AdminGatePage from "../pages/admin/AdminGatePage";
-import AdminGateGuard from "../components/admin/AdminGateGuard";
 import AdminShell from "../components/admin/AdminShell";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminManagementPage from "../pages/admin/AdminManagementPage";
-import AdminVerificationQueuePage from "../pages/admin/AdminVerificationQueuePage";
 
 function AccessMessage({
   title,
@@ -83,9 +80,7 @@ export default function AppRoutes() {
 
       {/* Verified students */}
       <Route
-        element={
-          <ProtectedRoute requireVerifiedStudent />
-        }
+        element={<ProtectedRoute requireVerifiedStudent />}
       >
         <Route
           path="/rent/:bikeId"
@@ -119,12 +114,7 @@ export default function AppRoutes() {
       >
         <Route
           path="/owner"
-          element={
-            <Navigate
-              to="/owner/dashboard"
-              replace
-            />
-          }
+          element={<Navigate to="/owner/dashboard" replace />}
         />
 
         <Route
@@ -139,16 +129,12 @@ export default function AppRoutes() {
 
         <Route
           path="/owner/bikes/new"
-          element={
-            <OwnerBikeFormPage mode="create" />
-          }
+          element={<OwnerBikeFormPage mode="create" />}
         />
 
         <Route
           path="/owner/bikes/:bikeId/edit"
-          element={
-            <OwnerBikeFormPage mode="edit" />
-          }
+          element={<OwnerBikeFormPage mode="edit" />}
         />
 
         <Route
@@ -162,79 +148,60 @@ export default function AppRoutes() {
         />
       </Route>
 
-      {/* Admin password entry */}
+      {/* Admin routes: Google authentication + admin role only */}
       <Route
-        path="/admin_route"
-        element={<AdminGatePage />}
-      />
+        element={<ProtectedRoute allowedRoles={["admin"]} />}
+      >
+        <Route element={<AdminShell />}>
+          <Route
+            path="/admin_route"
+            element={<Navigate to="/admin_route/dashboard" replace />}
+          />
 
-      {/* Admin routes */}
-      <Route element={<AdminGateGuard />}>
-        <Route
-          element={
-            <ProtectedRoute allowedRoles={["admin"]} />
-          }
-        >
-          <Route element={<AdminShell />}>
-            <Route
-              path="/admin_route/dashboard"
-              element={<AdminDashboard />}
-            />
+          <Route
+            path="/admin_route/dashboard"
+            element={<AdminDashboard />}
+          />
 
-            <Route
-              path="/admin_route/verifications"
-              element={<AdminVerificationQueuePage />}
-            />
+          <Route
+            path="/admin_route/verifications"
+            element={<AdminManagementPage section="verifications" />}
+          />
 
-            <Route
-              path="/admin_route/bikes"
-              element={
-                <AdminManagementPage section="bikes" />
-              }
-            />
+          <Route
+            path="/admin_route/bikes"
+            element={<AdminManagementPage section="bikes" />}
+          />
 
-            <Route
-              path="/admin_route/users"
-              element={
-                <AdminManagementPage section="users" />
-              }
-            />
+          <Route
+            path="/admin_route/users"
+            element={<AdminManagementPage section="users" />}
+          />
 
-            <Route
-              path="/admin_route/owners"
-              element={
-                <AdminManagementPage section="owners" />
-              }
-            />
+          <Route
+            path="/admin_route/owners"
+            element={<AdminManagementPage section="owners" />}
+          />
 
-            <Route
-              path="/admin_route/rentals"
-              element={
-                <AdminManagementPage section="rentals" />
-              }
-            />
+          <Route
+            path="/admin_route/rentals"
+            element={<AdminManagementPage section="rentals" />}
+          />
 
-            <Route
-              path="/admin_route/reports"
-              element={
-                <AdminManagementPage section="reports" />
-              }
-            />
+          <Route
+            path="/admin_route/reports"
+            element={<AdminManagementPage section="reports" />}
+          />
 
-            <Route
-              path="/admin_route/disputes"
-              element={
-                <AdminManagementPage section="disputes" />
-              }
-            />
+          <Route
+            path="/admin_route/disputes"
+            element={<AdminManagementPage section="disputes" />}
+          />
 
-            <Route
-              path="/admin_route/audit-logs"
-              element={
-                <AdminManagementPage section="audit-logs" />
-              }
-            />
-          </Route>
+          <Route
+            path="/admin_route/audit-logs"
+            element={<AdminManagementPage section="audit-logs" />}
+          />
         </Route>
       </Route>
 

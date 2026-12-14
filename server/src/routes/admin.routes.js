@@ -3,20 +3,16 @@ import { Router } from "express";
 
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { requireRole } from "../middlewares/role.middleware.js";
-import requireAdminGate from "../middlewares/adminGate.middleware.js";
 
 import * as c from "../controllers/admin.controller.js";
-import * as documentController from "../controllers/adminDocument.controller.js";
 
 const router = Router();
 
 // Every admin API requires:
-// 1. Admin password gate cookie
-// 2. Valid Google-authenticated JWT
-// 3. Database role = admin
+// 1. Valid Google-authenticated JWT
+// 2. Database role = admin
 
 router.use(
-  requireAdminGate,
   authenticate,
   requireRole("admin")
 );
@@ -68,18 +64,6 @@ router.patch(
 
 router.get("/rentals", c.listRentals);
 
-// Secure verification document routes
-router.get(
-  "/verifications/queue",
-  documentController.listVerificationQueue
-);
-
-router.get(
-  "/verifications/:verificationId/document-preview",
-  documentController.getVerificationDocumentPreview
-);
-
-// Existing verification routes
 router.get("/verifications", c.listVerifications);
 
 router.patch(
