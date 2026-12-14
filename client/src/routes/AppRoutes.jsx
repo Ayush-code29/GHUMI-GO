@@ -27,7 +27,7 @@ import AdminGateGuard from "../components/admin/AdminGateGuard";
 import AdminShell from "../components/admin/AdminShell";
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import AdminManagementPage from "../pages/admin/AdminManagementPage";
-import BikeApprovalPage from "../pages/admin/BikeApprovalPage";
+import AdminVerificationQueuePage from "../pages/admin/AdminVerificationQueuePage";
 
 function AccessMessage({
   title,
@@ -168,7 +168,7 @@ export default function AppRoutes() {
         element={<AdminGatePage />}
       />
 
-      {/* Admin routes: password cookie + Google admin role */}
+      {/* Admin routes */}
       <Route element={<AdminGateGuard />}>
         <Route
           element={
@@ -183,14 +183,14 @@ export default function AppRoutes() {
 
             <Route
               path="/admin_route/verifications"
-              element={
-                <AdminManagementPage section="verifications" />
-              }
+              element={<AdminVerificationQueuePage />}
             />
 
             <Route
               path="/admin_route/bikes"
-              element={<BikeApprovalPage />}
+              element={
+                <AdminManagementPage section="bikes" />
+              }
             />
 
             <Route
