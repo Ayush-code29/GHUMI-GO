@@ -3,7 +3,7 @@ import axios from "axios";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
-  "https://ghumi-go-1.onrender.com"
+  "https://ghumi-go-1.onrender.com/api/v1"
 
 const api = axios.create({
   baseURL: API_BASE_URL,
